@@ -39,7 +39,7 @@ public class LoggerService extends ApplicationContextSupport implements Initiali
      * @return a non-null instance
      */
     public Collection<Alert> getAlerts(LocalDateTime start, LocalDateTime end) {
-        return getLoggerService().getAlerts(start, end);
+        return getIssueService().getAlerts(start, end);
     }
 
     /**
@@ -49,7 +49,7 @@ public class LoggerService extends ApplicationContextSupport implements Initiali
      * @return the alert, null if it does not exist
      */
     public Alert getAlert(String id) {
-        return getLoggerService().getAlert(id);
+        return getIssueService().getAlert(id);
     }
 
     /**
@@ -96,6 +96,10 @@ public class LoggerService extends ApplicationContextSupport implements Initiali
 
     private net.microfalx.argus.api.LoggerService getLoggerService() {
         return net.microfalx.argus.api.LoggerService.getInstance();
+    }
+
+    private net.microfalx.argus.api.IssueService getIssueService() {
+        return net.microfalx.argus.api.IssueService.getInstance();
     }
 
     private void dumpLogger() {
