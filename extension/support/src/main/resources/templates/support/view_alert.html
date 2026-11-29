@@ -11,14 +11,15 @@
                 <div class="col-md-4"><span class="fw-bold">Created At: </span><span class="fst-italic" th:text="${#formats.format(model.createdAt)}"></span></div>
             </div>
             <div class="row">
-                <div class="col-md-4"><span class="fw-bold">Level: </span><span class="fst-italic" th:text="${#formats.format(model.level)}"></span></div>
-                <div class="col-md-2"><span class="fw-bold">Total Count: </span><span class="fst-italic" th:text="${#formats.format(model.totalCount)}"></span></div>
-                <div class="col-md-2"><span class="fw-bold">UAck. Count: </span><span class="fst-italic" th:text="${#formats.format(model.pendingCount)}"></span></div>
+                <div class="col-md-4"><span class="fw-bold">Severity: </span><span class="fst-italic" th:text="${#formats.format(model.severity)}"></span></div>
+                <div class="col-md-2"><span class="fw-bold">Pending: </span><span class="fst-italic" th:text="${#formats.format(model.pendingOccurrences)}"></span></div>
+                <div class="col-md-2"><span class="fw-bold">Total: </span><span class="fst-italic" th:text="${#formats.format(model.totalOccurrences)}"></span></div>
                 <div class="col-md-4"><span class="fw-bold">Modified At: </span><span class="fst-italic" th:text="${#formats.format(model.modifiedAt)}"></span></div>
             </div>
             <div class="row">
                 <div class="col-md-4"><span class="fw-bold">Failure Type: </span><span class="fst-italic" th:text="${model.failureType}"></span></div>
-                <div class="col-md-8"><span class="fw-bold">Failure Class: </span><span class="fst-italic" th:text="${model.failureClass}"></span></div>
+                <div class="col-md-4"><span class="fw-bold">Failure Class: </span><span class="fst-italic" th:text="${model.failureClass}"></span></div>
+                <div class="col-md-4"><span class="fw-bold">Last Acknowledged: </span><span class="fst-italic" th:text="${model.acknowledgedAt != null ? #formats.format(model.acknowledgedAt) : 'Never'}"></span></div>
             </div>
         </div>
         <div class="row mb-1 p-1 fs-6">

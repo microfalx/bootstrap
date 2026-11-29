@@ -1,7 +1,6 @@
 package net.microfalx.bootstrap.support.alert;
 
 import net.microfalx.argus.api.IssueService;
-import net.microfalx.argus.api.LoggerEvent;
 import net.microfalx.bootstrap.dataset.DataSetService;
 import net.microfalx.bootstrap.dataset.annotation.DataSet;
 import net.microfalx.bootstrap.help.annotation.Help;
@@ -56,7 +55,8 @@ public class AlertController extends DataSetController<Alert, String> {
     protected void beforeView(net.microfalx.bootstrap.dataset.DataSet<Alert, Field<Alert>, String> dataSet, Model controllerModel, Alert dataSetModel) {
         super.beforeView(dataSet, controllerModel, dataSetModel);
         if (dataSetModel == null) return;
-        controllerModel.addAttribute("alertClass", dataSetModel.getLevel() == LoggerEvent.Level.ERROR ? "alert-danger" : "alert-warning");
+        boolean error = dataSetModel.getSeverity() == net.microfalx.argus.api.Alert.Severity.ERROR;
+        controllerModel.addAttribute("alertClass", error ? "alert-danger" : "alert-warning");
         net.microfalx.argus.api.Alert alert = getIssueService().getAlert(dataSetModel.getId());
         if (alert == null) return;
         controllerModel.addAttribute("alert", alert);

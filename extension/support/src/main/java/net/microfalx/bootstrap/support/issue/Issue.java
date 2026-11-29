@@ -3,10 +3,12 @@ package net.microfalx.bootstrap.support.issue;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.ToString;
+import net.microfalx.bootstrap.dataset.Alert;
 import net.microfalx.bootstrap.dataset.annotation.Formattable;
 import net.microfalx.bootstrap.dataset.annotation.OrderBy;
 import net.microfalx.bootstrap.dataset.model.Formatters;
 import net.microfalx.bootstrap.dataset.model.IdentityAware;
+import net.microfalx.bootstrap.model.Field;
 import net.microfalx.lang.ClassUtils;
 import net.microfalx.lang.annotation.*;
 import org.springframework.data.annotation.CreatedDate;
@@ -14,6 +16,12 @@ import org.springframework.data.annotation.LastModifiedDate;
 
 import java.time.LocalDateTime;
 
+/**
+ * A model for an {@link net.microfalx.argus.api.Issue}.
+ * <p>
+ * The columns follow the Issues dashboard in Spring Boot Admin (Argus), except that the name, description and
+ * attributes are kept as separate columns, so they can be filtered individually.
+ */
 @Getter
 @Setter
 @ToString
@@ -21,47 +29,51 @@ import java.time.LocalDateTime;
 @ReadOnly
 public class Issue extends IdentityAware<String> {
 
-    @Position(3)
-    @Name
-    @Description("The name of the issue")
-    @Width("20%")
-    private String name;
-
-    @Position(5)
-    @Description("The module which reported the issue")
-    @Width("100px")
-    private String module;
-
-    @Position(10)
+    @Position(1)
     @Description("The type (category) of the issue")
     @Width("100px")
     private net.microfalx.argus.api.Issue.Type type;
 
-    @Position(11)
+    @Position(2)
     @Description("The severity of the issue")
-    @Width("70px")
+    @Width("80px")
+    @OrderBy(OrderBy.Direction.DESC)
+    @Formattable(alert = SeverityAlertProvider.class)
     private net.microfalx.argus.api.Issue.Severity severity;
 
-    @Position(15)
-    @Label(value = "Ack.")
-    @Description("Indicates whether the issue has been acknowledged")
-    @Width("60px")
-    private boolean acknowledged;
+    @Position(3)
+    @Description("The module which reported the issue")
+    @Width("100px")
+    private String module;
+
+    @Position(4)
+    @Name
+    @Label("Issue")
+    @Description("The name of the issue")
+    @Width("20%")
+    private String name;
+
+    @Position(6)
+    @Description("The attributes associated with the issue")
+    @Width("20%")
+    private String attributes;
 
     @Position(20)
-    @Description("The number of times the issue was detected")
-    @Width("80px")
+    @Label(value = "Pending", group = "Occurrences")
+    @Description("The number of times the issue was detected since the last acknowledgement")
+    @Width("70px")
     @Formattable(unit = Formattable.Unit.COUNT)
-    private int occurrences;
+    private int pendingOccurrences;
 
-    @Position(31)
-    @Label(value = "Exception Class")
-    @Description("The class of the exception which caused the issue, if any")
-    @Width("120px")
-    private String throwableClass;
+    @Position(21)
+    @Label(value = "Total", group = "Occurrences")
+    @Description("The total number of times the issue was detected")
+    @Width("70px")
+    @Formattable(unit = Formattable.Unit.COUNT)
+    private int totalOccurrences;
 
-    @Position(100)
-    @Label(value = "First Detected")
+    @Position(30)
+    @Label(value = "First", group = "Detected")
     @Description("The time when the issue was detected for the first time")
     @Width("80px")
     @CreatedDate
@@ -69,8 +81,8 @@ public class Issue extends IdentityAware<String> {
     @Formattable(tooltip = Formatters.CreatedAtTooltip.class, elapsed = true)
     private LocalDateTime createdAt;
 
-    @Position(101)
-    @Label(value = "Last Detected")
+    @Position(31)
+    @Label(value = "Last", group = "Detected")
     @Description("The last time when the issue was detected")
     @Width("80px")
     @OrderBy(OrderBy.Direction.DESC)
@@ -80,14 +92,29 @@ public class Issue extends IdentityAware<String> {
     @Timestamp
     private LocalDateTime modifiedAt;
 
-    @Position(300)
-    @Description("The description of the issue")
-    @Width("20%")
-    private String description;
+    @Position(40)
+    @Label("Last Acknowledged")
+    @Description("The last time when the issue was acknowledged")
+    @Width("100px")
+    @Formattable(tooltip = AcknowledgedAtTooltip.class, elapsed = true, nullValue = AcknowledgedAtTooltip.NEVER)
+    private LocalDateTime acknowledgedAt;
 
     @Position(200)
-    @Visible(value = false)
-    private String attributes;
+    @Label("Ack.")
+    @Description("Indicates whether the issue has been acknowledged")
+    @Visible(modes = Visible.Mode.VIEW)
+    private boolean acknowledged;
+
+    @Position(201)
+    @Label("Exception Class")
+    @Description("The class of the exception which caused the issue, if any")
+    @Visible(modes = Visible.Mode.VIEW)
+    private String throwableClass;
+
+    @Position(500)
+    @Description("The description of the issue")
+    @Width("30%")
+    private String description;
 
     public static Issue from(net.microfalx.argus.api.Issue issue) {
         if (issue == null) return null;
@@ -98,7 +125,9 @@ public class Issue extends IdentityAware<String> {
         model.setType(issue.getType());
         model.setSeverity(issue.getSeverity());
         model.setAcknowledged(issue.isAcknowledged());
-        model.setOccurrences(issue.getOccurrences());
+        model.setAcknowledgedAt(issue.getAcknowledgedAt());
+        model.setPendingOccurrences(issue.getPendingOccurrences());
+        model.setTotalOccurrences(issue.getTotalOccurrences());
         model.setDescription(issue.getDescription());
         model.setThrowableClass(issue.getThrowableClass() != null
                 ? ClassUtils.getCompactName(issue.getThrowableClass()) : null);
@@ -106,5 +135,24 @@ public class Issue extends IdentityAware<String> {
         model.setModifiedAt(issue.getModifiedAt());
         model.setAttributes(issue.getAttributesDescription());
         return model;
+    }
+
+    /**
+     * Colors the severity the same way as the Issues dashboard in Spring Boot Admin.
+     */
+    public static class SeverityAlertProvider implements Formattable.AlertProvider<Issue, Field<Issue>,
+            net.microfalx.argus.api.Issue.Severity> {
+
+        @Override
+        public Alert provide(net.microfalx.argus.api.Issue.Severity value, Field<Issue> field, Issue model) {
+            if (value == null) return Alert.builder().type(Alert.Type.LIGHT).build();
+            Alert.Type type = switch (value) {
+                case CRITICAL, HIGH -> Alert.Type.DANGER;
+                case MEDIUM -> Alert.Type.WARNING;
+                case LOW -> Alert.Type.INFO;
+                case NOTICE -> Alert.Type.SECONDARY;
+            };
+            return Alert.builder().type(type).build();
+        }
     }
 }

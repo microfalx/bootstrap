@@ -12,14 +12,17 @@
             </div>
             <div class="row">
                 <div class="col-md-4"><span class="fw-bold">Severity: </span><span class="fst-italic" th:text="${#formats.format(model.severity)}"></span></div>
-                <div class="col-md-2"><span class="fw-bold">Occurrences: </span><span class="fst-italic" th:text="${#formats.format(model.occurrences)}"></span></div>
-                <div class="col-md-2"><span class="fw-bold">Ack.: </span><span class="fst-italic" th:text="${#formats.format(model.acknowledged)}"></span></div>
+                <div class="col-md-2"><span class="fw-bold">Pending: </span><span class="fst-italic" th:text="${#formats.format(model.pendingOccurrences)}"></span></div>
+                <div class="col-md-2"><span class="fw-bold">Total: </span><span class="fst-italic" th:text="${#formats.format(model.totalOccurrences)}"></span></div>
                 <div class="col-md-4"><span class="fw-bold">Last Detected: </span><span class="fst-italic" th:text="${#formats.format(model.modifiedAt)}"></span></div>
             </div>
             <div class="row">
                 <div class="col-md-4"><span class="fw-bold">Type: </span><span class="fst-italic" th:text="${#formats.format(model.type)}"></span></div>
                 <div class="col-md-4"><span class="fw-bold">Module: </span><span class="fst-italic" th:text="${model.module}"></span></div>
-                <div class="col-md-4"><span class="fw-bold">Exception Class: </span><span class="fst-italic" th:text="${model.throwableClass}"></span></div>
+                <div class="col-md-4"><span class="fw-bold">Last Acknowledged: </span><span class="fst-italic" th:text="${model.acknowledgedAt != null ? #formats.format(model.acknowledgedAt) : 'Never'}"></span></div>
+            </div>
+            <div class="row">
+                <div class="col-md-12"><span class="fw-bold">Exception Class: </span><span class="fst-italic" th:text="${model.throwableClass}"></span></div>
             </div>
         </div>
         <div class="row mb-1 p-1 fs-6">
