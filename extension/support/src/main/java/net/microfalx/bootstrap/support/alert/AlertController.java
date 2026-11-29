@@ -1,20 +1,22 @@
 package net.microfalx.bootstrap.support.alert;
 
+import net.microfalx.argus.api.IssueService;
 import net.microfalx.argus.api.LoggerEvent;
 import net.microfalx.bootstrap.dataset.DataSetService;
 import net.microfalx.bootstrap.dataset.annotation.DataSet;
 import net.microfalx.bootstrap.help.annotation.Help;
-import net.microfalx.bootstrap.logger.LoggerService;
 import net.microfalx.bootstrap.model.Field;
-import net.microfalx.bootstrap.web.component.Button;
-import net.microfalx.bootstrap.web.component.Toolbar;
+import net.microfalx.bootstrap.web.component.*;
 import net.microfalx.bootstrap.web.dataset.DataSetController;
 import net.microfalx.bootstrap.web.util.JsonResponse;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
-import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseBody;
+
+import static net.microfalx.lang.TextUtils.abbreviate;
 
 @Controller
 @RequestMapping(value = "/support/alert")
@@ -22,39 +24,44 @@ import org.springframework.web.bind.annotation.ResponseBody;
 @Help("support/alert")
 public class AlertController extends DataSetController<Alert, String> {
 
-    private final LoggerService loggerService;
+    private static final int MESSAGE_MAX_LENGTH = 100;
 
-    public AlertController(DataSetService dataSetService, LoggerService loggerService) {
+    public AlertController(DataSetService dataSetService) {
         super(dataSetService);
-        this.loggerService = loggerService;
     }
 
-    @GetMapping("acknowledge")
-    @ResponseBody()
-    public final JsonResponse<?> acknowledge() {
-        long count = loggerService.acknowledgeAlerts();
+    @PostMapping("acknowledge")
+    @ResponseBody
+    public JsonResponse<?> acknowledge() {
+        long count = getIssueService().acknowledgeAlerts();
         return JsonResponse.success(count + " alerts have been acknowledged");
     }
 
-    @GetMapping("clear")
-    @ResponseBody()
-    public final JsonResponse<?> clear() {
-        long count = loggerService.clearAlerts();
+    @PostMapping("{id}/acknowledge")
+    @ResponseBody
+    public JsonResponse<?> acknowledge(@PathVariable("id") String id) {
+        boolean acknowledged = getIssueService().acknowledgeAlert(id);
+        return JsonResponse.success(acknowledged ? "Alert has been acknowledged"
+                : "Alert does not exist or it was already acknowledged");
+    }
+
+    @PostMapping("clear")
+    @ResponseBody
+    public JsonResponse<?> clear() {
+        long count = getIssueService().clearAlerts();
         return JsonResponse.success(count + " alerts have been removed");
     }
 
     @Override
     protected void beforeView(net.microfalx.bootstrap.dataset.DataSet<Alert, Field<Alert>, String> dataSet, Model controllerModel, Alert dataSetModel) {
         super.beforeView(dataSet, controllerModel, dataSetModel);
-        if (dataSetModel != null) {
-            net.microfalx.argus.api.Alert alert = loggerService.getAlert(dataSetModel.getId());
-            controllerModel.addAttribute("alertClass", dataSetModel.getLevel() == LoggerEvent.Level.ERROR ? "alert-danger" : "alert-warning");
-            if (alert != null) {
-                controllerModel.addAttribute("alert", alert);
-                controllerModel.addAttribute("message", org.apache.commons.lang3.StringUtils.abbreviate(alert.getMessage(), 100));
-                controllerModel.addAttribute("stackTrace", alert.getFailureStackTrace());
-            }
-        }
+        if (dataSetModel == null) return;
+        controllerModel.addAttribute("alertClass", dataSetModel.getLevel() == LoggerEvent.Level.ERROR ? "alert-danger" : "alert-warning");
+        net.microfalx.argus.api.Alert alert = getIssueService().getAlert(dataSetModel.getId());
+        if (alert == null) return;
+        controllerModel.addAttribute("alert", alert);
+        controllerModel.addAttribute("message", abbreviate(alert.getMessage(), MESSAGE_MAX_LENGTH));
+        controllerModel.addAttribute("stackTrace", alert.getFailureStackTrace());
     }
 
     @Override
@@ -64,5 +71,19 @@ public class AlertController extends DataSetController<Alert, String> {
                 .setDescription("Acknowledges all pending alerts"));
         toolbar.add(new Button().setAction("alert.clear").setText("Clear").setIcon("fa-solid fa-broom")
                 .setDescription("Removes all alerts"));
+    }
+
+    @Override
+    protected void updateActions(Menu menu) {
+        super.updateActions(menu);
+        menu.add(new Item().setAction("dataset.view").setText("View").setIcon("fa-solid fa-eye")
+                .setDescription("Views the alert"));
+        menu.add(new Separator());
+        menu.add(new Item().setAction("alert.acknowledge_one").setText("Acknowledge").setIcon("fa-solid fa-thumbs-up")
+                .setDescription("Acknowledges the alert"));
+    }
+
+    private IssueService getIssueService() {
+        return IssueService.getInstance();
     }
 }

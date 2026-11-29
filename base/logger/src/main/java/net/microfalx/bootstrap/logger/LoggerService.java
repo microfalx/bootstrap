@@ -54,16 +54,31 @@ public class LoggerService extends ApplicationContextSupport implements Initiali
 
     /**
      * Clears all alerts.
+     *
+     * @return the number of removed alerts
      */
     public long clearAlerts() {
-        return getLoggerService().clear();
+        return getIssueService().clearAlerts();
     }
 
     /**
-     * Acknowledge pending alerts.
+     * Acknowledges pending alerts.
+     *
+     * @return the number of acknowledged alerts
      */
     public long acknowledgeAlerts() {
-        return getLoggerService().acknowledge();
+        return getIssueService().acknowledgeAlerts();
+    }
+
+    /**
+     * Acknowledges an alert.
+     *
+     * @param id the alert identifier
+     * @return {@code true} if the alert was acknowledged, {@code false} if it does not exist or it was already
+     * acknowledged
+     */
+    public boolean acknowledgeAlert(String id) {
+        return getIssueService().acknowledgeAlert(id);
     }
 
     private void initSettings() {

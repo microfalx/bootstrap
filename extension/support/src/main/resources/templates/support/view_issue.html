@@ -1,0 +1,42 @@
+<!DOCTYPE HTML>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+<div th:fragment="fields">
+    <div class="container-fluid">
+        <div class="row border rounded bg-body-secondary mb-1 p-1 fs-6">
+            <div class="row">
+                <div class="col-md-8"><span class="fw-bold">Name: </span>
+                    <span class="fst-italic" th:text="${model.name}"></span>
+                </div>
+                <div class="col-md-4"><span class="fw-bold">First Detected: </span><span class="fst-italic" th:text="${#formats.format(model.createdAt)}"></span></div>
+            </div>
+            <div class="row">
+                <div class="col-md-4"><span class="fw-bold">Severity: </span><span class="fst-italic" th:text="${#formats.format(model.severity)}"></span></div>
+                <div class="col-md-2"><span class="fw-bold">Occurrences: </span><span class="fst-italic" th:text="${#formats.format(model.occurrences)}"></span></div>
+                <div class="col-md-2"><span class="fw-bold">Ack.: </span><span class="fst-italic" th:text="${#formats.format(model.acknowledged)}"></span></div>
+                <div class="col-md-4"><span class="fw-bold">Last Detected: </span><span class="fst-italic" th:text="${#formats.format(model.modifiedAt)}"></span></div>
+            </div>
+            <div class="row">
+                <div class="col-md-4"><span class="fw-bold">Type: </span><span class="fst-italic" th:text="${#formats.format(model.type)}"></span></div>
+                <div class="col-md-4"><span class="fw-bold">Module: </span><span class="fst-italic" th:text="${model.module}"></span></div>
+                <div class="col-md-4"><span class="fw-bold">Exception Class: </span><span class="fst-italic" th:text="${model.throwableClass}"></span></div>
+            </div>
+        </div>
+        <div class="row mb-1 p-1 fs-6">
+            <div th:if="${description}">
+                <h5>Description</h5>
+                <div class="dataset-text-mono alert" th:text="${description}" th:classappend="${issueClass}"></div>
+            </div>
+            <div th:if="${attributes}">
+                <h5>Attributes</h5>
+                <div class="dataset-text-mono alert alert-light">
+                    <div th:each="attribute : ${attributes}">
+                        <span class="fw-bold" th:text="${attribute.key} + ': '"></span><span th:text="${#formats.format(attribute.value)}"></span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+</body>
+</html>

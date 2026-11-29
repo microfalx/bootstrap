@@ -4,6 +4,7 @@
     <menu id="primary">
         <menu id="support" text="Support" position="2000" icon="fa-solid fa-life-ring">
             <item id="alert" text="Alerts" action="/support/alert" position="500" icon="fa-solid fa-bell"/>
+            <item id="issue" text="Issues" action="/support/issue" position="505" icon="fa-solid fa-triangle-exclamation"/>
             <item id="diagnostics" text="Diagnostics" action="/support/diagnostics" position="510" roles="admin" icon="fa-solid fa-stethoscope"/>
             <item id="store" text="Stores" action="/support/store" position="520" roles="admin" icon="fa-solid fa-box"/>
             <item id="mail" text="Mails" action="/support/mail" position="530" roles="admin" icon="fa-solid fa-envelope"/>
