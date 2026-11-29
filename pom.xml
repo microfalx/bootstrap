@@ -78,7 +78,7 @@
     <inceptionYear>2023</inceptionYear>
 
     <properties>
-        <bom.version>1.0.25</bom.version>
+        <bom.version>1.0.26</bom.version>
 
         <lang.version>1.0.7-SNAPSHOT</lang.version>
         <resource.version>1.0.4-SNAPSHOT</resource.version>
