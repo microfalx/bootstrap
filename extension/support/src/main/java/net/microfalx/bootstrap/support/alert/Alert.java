@@ -9,7 +9,7 @@ import net.microfalx.bootstrap.dataset.annotation.OrderBy;
 import net.microfalx.bootstrap.dataset.model.Formatters;
 import net.microfalx.bootstrap.dataset.model.IdentityAware;
 import net.microfalx.bootstrap.model.Field;
-import net.microfalx.bootstrap.support.issue.AcknowledgedAtTooltip;
+import net.microfalx.bootstrap.support.util.AcknowledgedAtTooltip;
 import net.microfalx.lang.ClassUtils;
 import net.microfalx.lang.annotation.*;
 import org.springframework.data.annotation.CreatedDate;
