@@ -49,15 +49,10 @@ public class Issue extends IdentityAware<String> {
 
     @Position(4)
     @Name
-    @Label("Issue")
-    @Description("The name of the issue")
-    @Width("20%")
+    @Label("Description")
+    @Description("The description of the issue")
+    @Width("50%")
     private String name;
-
-    @Position(6)
-    @Description("The attributes associated with the issue")
-    @Width("20%")
-    private String attributes;
 
     @Position(20)
     @Label(value = "Pending", group = "Occurrences")
@@ -94,7 +89,7 @@ public class Issue extends IdentityAware<String> {
     private LocalDateTime modifiedAt;
 
     @Position(40)
-    @Label("Last Acknowledged")
+    @Label("Last Ack.")
     @Description("The last time when the issue was acknowledged")
     @Width("100px")
     @Formattable(tooltip = AcknowledgedAtTooltip.class, elapsed = true, nullValue = AcknowledgedAtTooltip.NEVER)
@@ -115,7 +110,14 @@ public class Issue extends IdentityAware<String> {
     @Position(500)
     @Description("The description of the issue")
     @Width("30%")
+    @Visible(false)
     private String description;
+
+    @Position(501)
+    @Description("The attributes associated with the issue")
+    @Width("20%")
+    @Visible(false)
+    private String attributes;
 
     public static Issue from(net.microfalx.argus.api.Issue issue) {
         if (issue == null) return null;

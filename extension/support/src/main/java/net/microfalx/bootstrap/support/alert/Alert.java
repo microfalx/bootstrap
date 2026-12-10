@@ -84,7 +84,7 @@ public class Alert extends IdentityAware<String> {
     private LocalDateTime modifiedAt;
 
     @Position(40)
-    @Label("Last Acknowledged")
+    @Label("Last Ack.")
     @Description("The last time when the alert was acknowledged")
     @Width("100px")
     @Formattable(tooltip = AcknowledgedAtTooltip.class, elapsed = true, nullValue = AcknowledgedAtTooltip.NEVER)
