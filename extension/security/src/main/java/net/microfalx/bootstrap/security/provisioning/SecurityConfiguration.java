@@ -26,6 +26,8 @@ import static org.springframework.security.web.header.writers.ReferrerPolicyHead
 @EnableWebSecurity
 public class SecurityConfiguration {
 
+    private static final String ACTUATOR_PATH = "/actuator/**";
+
     @Autowired
     private SecurityProperties securityProperties;
 
@@ -36,7 +38,7 @@ public class SecurityConfiguration {
         if (securityProperties.isEnabled()) {
             httpSecurity.securityMatcher(addMatchAll("/"));
             httpSecurity.authorizeHttpRequests(auth -> auth
-                    .requestMatchers("/actuator/**").access((authentication, context) -> {
+                    .requestMatchers(ACTUATOR_PATH).access((authentication, context) -> {
                         boolean isLocal = HttpServletUtils.isClientLocal(context.getRequest());
                         return new org.springframework.security.authorization.AuthorizationDecision(isLocal);
                     })
@@ -71,6 +73,10 @@ public class SecurityConfiguration {
     private void updateOther(HttpSecurity httpSecurity) throws Exception {
         if (securityProperties.isCsrf()) {
             httpSecurity.csrf(csrf -> {
+                // actuator endpoints are not authenticated with the session cookie (access is restricted to local
+                // clients), and their write operations are called by monitoring tools (e.g. Spring Boot Admin)
+                // which cannot carry a CSRF token issued by this application
+                csrf.ignoringRequestMatchers(ACTUATOR_PATH);
                 for (String disablePath : securityProperties.getCsrfDisable()) {
                     disablePath = addMatchAll(disablePath);
                     LOGGER.info("CSRF protection is disabled for path '{}'", disablePath);
@@ -83,7 +89,8 @@ public class SecurityConfiguration {
         if (!securityProperties.isCsrf()) {
             LOGGER.info("CSRF protection is disabled");
         } else {
-            LOGGER.info("CSRF protection is enabled with the exception of: {}", setToString(securityProperties.getCsrfDisable()));
+            LOGGER.info("CSRF protection is enabled with the exception of: {}, {}", ACTUATOR_PATH,
+                    setToString(securityProperties.getCsrfDisable()));
         }
     }
 
