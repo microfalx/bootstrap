@@ -93,9 +93,9 @@ The demo application uses MySQL database. Run the following statements (under `r
 and a user for application access (change the database & user if desired, recommended to use `demo`):
 
 ```sql
-CREATE USER 'demo'@'%' IDENTIFIED BY 'f2RODmy3j1Cq'; 
-CREATE DATABASE demo CHARACTER SET utf8 COLLATE utf8_bin; 
-GRANT ALL ON demo.* TO 'demo'@'%';
-GRANT SELECT ON mysql.* TO demo;
+CREATE USER 'bootstrap_demo'@'%' IDENTIFIED BY 'f2RODmy3j1Cq'; 
+CREATE DATABASE bootstrap_demo CHARACTER SET utf8 COLLATE utf8_bin; 
+GRANT ALL ON bootstrap_demo.* TO 'bootstrap_demo'@'%';
+GRANT SELECT ON mysql.* TO bootstrap_demo;
 FLUSH PRIVILEGES; 
 ```

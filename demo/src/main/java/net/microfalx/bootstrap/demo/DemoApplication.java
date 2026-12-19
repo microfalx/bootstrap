@@ -1,5 +1,6 @@
 package net.microfalx.bootstrap.demo;
 
+import net.microfalx.bootstrap.configuration.annotation.EnableConfigurationMapping;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.boot.autoconfigure.domain.EntityScan;
@@ -11,6 +12,7 @@ import org.springframework.transaction.annotation.EnableTransactionManagement;
 @ComponentScan({"net.microfalx.bootstrap"})
 @EnableJpaRepositories({"net.microfalx.bootstrap"})
 @EntityScan({"net.microfalx.bootstrap"})
+@EnableConfigurationMapping({"net.microfalx.bootstrap"})
 @EnableTransactionManagement
 public class DemoApplication {
 

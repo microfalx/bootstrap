@@ -76,6 +76,24 @@
 
         <dependency>
             <groupId>net.microfalx.bootstrap</groupId>
+            <artifactId>bootstrap-extension-mail</artifactId>
+            <version>${project.version}</version>
+        </dependency>
+
+        <dependency>
+            <groupId>net.microfalx.bootstrap</groupId>
+            <artifactId>bootstrap-extension-system</artifactId>
+            <version>${project.version}</version>
+        </dependency>
+
+        <dependency>
+            <groupId>net.microfalx.bootstrap</groupId>
+            <artifactId>bootstrap-extension-support</artifactId>
+            <version>${project.version}</version>
+        </dependency>
+
+        <dependency>
+            <groupId>net.microfalx.bootstrap</groupId>
             <artifactId>bootstrap-ai-web</artifactId>
             <version>${project.version}</version>
         </dependency>
@@ -100,5 +118,31 @@
         <!-- Testing -->
 
     </dependencies>
+
+    <build>
+        <plugins>
+
+            <plugin>
+                <groupId>net.microfalx.talos</groupId>
+                <artifactId>talos-maven-plugin</artifactId>
+                <version>1.0.9</version>
+                <configuration>
+                    <boot>true</boot>
+                    <image>bootstrap-demo</image>
+                    <repository>adriantarau</repository>
+                    <mainClass>net.microfalx.bootstrap.demo.DemoApplication</mainClass>
+                </configuration>
+                <executions>
+                    <execution>
+                        <id>container</id>
+                        <goals>
+                            <goal>package</goal>
+                        </goals>
+                    </execution>
+                </executions>
+            </plugin>
+
+        </plugins>
+    </build>
 
 </project>
