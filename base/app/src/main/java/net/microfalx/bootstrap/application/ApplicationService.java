@@ -80,7 +80,7 @@ public final class ApplicationService implements InitializingBean {
     }
 
     private void initApplication() {
-        application.id = defaultIfEmpty(applicationProperties.getId(), toIdentifier(applicationProperties.getName()));
+        application.id = defaultIfEmpty(applicationProperties.getId(), toKebabIdentifier(applicationProperties.getName()));
         application.name = applicationProperties.getName();
         String defaultExecutable = defaultIfEmpty(applicationProperties.getId(), toIdentifier(StringUtils.split(application.name, " ")));
         application.executable = defaultIfEmpty(applicationProperties.getExecutable(), defaultExecutable);
