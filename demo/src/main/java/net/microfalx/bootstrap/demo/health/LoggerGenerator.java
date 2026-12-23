@@ -1,6 +1,7 @@
 package net.microfalx.bootstrap.demo.health;
 
 import lombok.extern.slf4j.Slf4j;
+import net.microfalx.lang.JvmUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.scheduling.annotation.Scheduled;
@@ -9,13 +10,16 @@ import org.springframework.stereotype.Component;
 import java.sql.SQLTransientException;
 import java.util.concurrent.ThreadLocalRandom;
 
+import static net.microfalx.lang.TimeUtils.FIVE_MINUTE;
+import static net.microfalx.lang.TimeUtils.millisSince;
+
 @Component
 @Slf4j
 public class LoggerGenerator extends AbstractGenerator {
 
     @Scheduled(fixedRate = 30_000)
     public void run() {
-        //if (millisSince(JvmUtils.getUptime()) < FIVE_MINUTE) return;
+        if (millisSince(JvmUtils.getUptime()) < FIVE_MINUTE) return;
         if (random.nextFloat() < 0.5) return;
         Logger logger = LoggerFactory.getLogger(LoggerGenerator.class);
         logger.error(getErrorMessage(), createException());
