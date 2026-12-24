@@ -19,7 +19,7 @@ public class LoggerGenerator extends AbstractGenerator {
 
     @Scheduled(fixedRate = 30_000)
     public void run() {
-        if (millisSince(JvmUtils.getUptime()) < FIVE_MINUTE) return;
+        if (millisSince(JvmUtils.getStartupTime()) < FIVE_MINUTE) return;
         if (random.nextFloat() < 0.5) return;
         Logger logger = LoggerFactory.getLogger(LoggerGenerator.class);
         logger.error(getErrorMessage(), createException());
