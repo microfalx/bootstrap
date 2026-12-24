@@ -59,7 +59,7 @@ public class MemoryGenerator extends AbstractGenerator {
 
     private static class MemoryBlock {
 
-        private byte[] data;
+        private final byte[] data;
 
         public MemoryBlock() {
 
