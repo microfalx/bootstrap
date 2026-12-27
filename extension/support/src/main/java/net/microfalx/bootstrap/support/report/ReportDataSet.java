@@ -22,12 +22,12 @@ public class ReportDataSet extends PojoDataSet<Report, PojoField<Report>, String
 
     @Override
     protected Optional<Report> doFindById(String id) {
-        return getService(ReportService.class).getContent(id).map(Report::from);
+        return getService(ReportService.class).getReport(id).map(Report::from);
     }
 
     @Override
     protected Page<Report> doFindAll(Pageable pageable, Filter filterable) {
-        List<Report> reports = getService(ReportService.class).getContents().stream().map(Report::from).toList();
+        List<Report> reports = getService(ReportService.class).getReports().stream().map(Report::from).toList();
         return getPage(reports, pageable, filterable);
     }
 }

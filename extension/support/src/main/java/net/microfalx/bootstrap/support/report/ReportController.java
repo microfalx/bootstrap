@@ -1,11 +1,11 @@
 package net.microfalx.bootstrap.support.report;
 
+import lombok.extern.slf4j.Slf4j;
 import net.microfalx.bootstrap.dataset.DataSetException;
 import net.microfalx.bootstrap.dataset.DataSetService;
 import net.microfalx.bootstrap.dataset.annotation.DataSet;
 import net.microfalx.bootstrap.help.annotation.Help;
 import net.microfalx.bootstrap.model.Field;
-import lombok.extern.slf4j.Slf4j;
 import net.microfalx.bootstrap.web.component.Button;
 import net.microfalx.bootstrap.web.component.Item;
 import net.microfalx.bootstrap.web.component.Menu;
@@ -113,10 +113,9 @@ public class ReportController extends SystemDataSetController<Report, String> {
                               Model controllerModel, Report dataSetModel) {
         super.beforeView(dataSet, controllerModel, dataSetModel);
         if (dataSetModel == null) return;
-        reportService.getContent(dataSetModel.getId()).ifPresent(content -> {
-            controllerModel.addAttribute("hasSummary", !isEmpty(content.getSummary()));
-            controllerModel.addAttribute("hasContent", !isEmpty(content.getContent()));
-        });
+        // the content is only loaded by the iframes
+        controllerModel.addAttribute("hasSummary", dataSetModel.getSummarySize() > 0);
+        controllerModel.addAttribute("hasContent", dataSetModel.getContentSize() > 0);
     }
 
     @Override
@@ -149,9 +148,10 @@ public class ReportController extends SystemDataSetController<Report, String> {
     private ResponseEntity<String> render(String id,
                                           Function<net.microfalx.argus.report.Report.Content, String> extractor) {
         net.microfalx.argus.report.Report.Content content = reportService.getContent(id)
-                .orElseThrow(() -> new DataSetException("Report with identifier '" + id + "' does not exist"));
+                .orElseThrow(() -> new DataSetException("The content of the report with identifier '" + id
+                        + "' does not exist"));
         String html = extractor.apply(content);
-        if (isEmpty(html)) throw new DataSetException("Report '" + content.getName() + "' has no content");
+        if (isEmpty(html)) throw new DataSetException("Report with identifier '" + id + "' has no content");
         return ResponseEntity.ok().contentType(new MediaType(MediaType.TEXT_HTML, UTF_8))
                 .header(HttpHeaders.CONTENT_DISPOSITION, "inline")
                 .header(CONTENT_SECURITY_POLICY_HEADER, CONTENT_SECURITY_POLICY)

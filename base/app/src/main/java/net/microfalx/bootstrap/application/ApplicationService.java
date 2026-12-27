@@ -75,7 +75,9 @@ public final class ApplicationService implements InitializingBean {
     private void registerApplicationProperties(ConfigurableEnvironment environment) {
         Map<String, Object> customProperties = Map.of(
                 "spring.application.name", application.getId(),
-                "spring.application.version", application.getVersion()
+                "info.app.name", application.getId(),
+                "spring.application.version", application.getVersion(),
+                "info.app.version", application.getVersion()
         );
         environment.getPropertySources().addFirst(
                 new MapPropertySource("applicationProperties", customProperties)

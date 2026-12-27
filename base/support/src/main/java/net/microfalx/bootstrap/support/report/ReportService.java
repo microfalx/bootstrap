@@ -102,19 +102,32 @@ public class ReportService implements InitializingBean {
     }
 
     /**
-     * Returns all reports sent by the service (still available in the store).
+     * Returns the metadata of all reports sent by the service (still available in the store).
+     * <p>
+     * The content of the reports is not loaded, use {@link #getContent(String)}.
      *
      * @return a non-null instance
      */
-    public Collection<Report.Content> getContents() {
-        return getReportService().getContents();
+    public Collection<Report.Metadata> getReports() {
+        return getReportService().getReports();
     }
 
     /**
-     * Returns the content of a report sent by the service.
+     * Returns the metadata of a report sent by the service.
      *
-     * @param id the identifier of the report content
-     * @return the content, empty if it does not exist (anymore)
+     * @param id the identifier of the report
+     * @return the metadata, empty if the report does not exist (anymore)
+     */
+    public Optional<Report.Metadata> getReport(String id) {
+        requireNonNull(id);
+        return getReportService().getReport(id);
+    }
+
+    /**
+     * Returns the content (the summary and the full report) of a report sent by the service.
+     *
+     * @param id the identifier of the report
+     * @return the content, empty if the report or its content does not exist (anymore)
      */
     public Optional<Report.Content> getContent(String id) {
         requireNonNull(id);
@@ -125,7 +138,7 @@ public class ReportService implements InitializingBean {
      * Returns the archive (the encrypted zip, or the full report if no password is configured) attached
      * to a report sent by the service.
      *
-     * @param id the identifier of the report content
+     * @param id the identifier of the report
      * @return the archive, empty if the report or its archive does not exist (anymore)
      */
     public Optional<Resource> getArchive(String id) {

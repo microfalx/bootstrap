@@ -12,10 +12,8 @@ import org.springframework.data.annotation.CreatedDate;
 
 import java.time.LocalDateTime;
 
-import static java.nio.charset.StandardCharsets.UTF_8;
-
 /**
- * A model which exposes a rendered report which was sent out ({@link net.microfalx.argus.report.Report.Content})
+ * A model which exposes a rendered report which was sent out ({@link net.microfalx.argus.report.Report.Metadata})
  * in a data set.
  */
 @Getter
@@ -58,22 +56,18 @@ public class Report extends NamedIdentityAware<String> {
     /**
      * Creates a data set model from a rendered report.
      *
-     * @param content the rendered report
-     * @return the model, null if the content is null
+     * @param metadata the metadata of the rendered report
+     * @return the model, null if the metadata is null
      */
-    public static Report from(net.microfalx.argus.report.Report.Content content) {
-        if (content == null) return null;
+    public static Report from(net.microfalx.argus.report.Report.Metadata metadata) {
+        if (metadata == null) return null;
         Report model = new Report();
-        model.setId(content.getId());
-        model.setName(content.getName());
-        model.setSummarySize(getSize(content.getSummary()));
-        model.setContentSize(getSize(content.getContent()));
-        model.setArchive(content.hasArchive());
-        model.setCreatedAt(content.getCreatedAt());
+        model.setId(metadata.getId());
+        model.setName(metadata.getName());
+        model.setSummarySize(metadata.getSummarySize());
+        model.setContentSize(metadata.getContentSize());
+        model.setArchive(metadata.hasArchive());
+        model.setCreatedAt(metadata.getCreatedAt());
         return model;
-    }
-
-    private static long getSize(String text) {
-        return text != null ? text.getBytes(UTF_8).length : 0;
     }
 }
