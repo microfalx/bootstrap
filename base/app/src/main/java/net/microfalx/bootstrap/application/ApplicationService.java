@@ -1,6 +1,8 @@
 package net.microfalx.bootstrap.application;
 
 import net.microfalx.argus.api.LoggerService;
+import net.microfalx.jvm.VirtualMachineUtils;
+import net.microfalx.jvm.model.VirtualMachine;
 import net.microfalx.lang.JvmUtils;
 import net.microfalx.lang.StringUtils;
 import net.microfalx.resource.Resource;
@@ -23,6 +25,7 @@ import java.util.Map;
 import java.util.TimeZone;
 
 import static net.microfalx.lang.ExceptionUtils.getRootCauseDescription;
+import static net.microfalx.lang.FormatterUtils.formatBytes;
 import static net.microfalx.lang.StringUtils.*;
 
 /**
@@ -147,6 +150,15 @@ public final class ApplicationService implements InitializingBean {
     private void logApplication() {
         LOGGER.info("Initialize application: {} ({} / {}/ {})", application.getName(), application.getVersion(),
                 application.getBuildNumber(), application.getBuildTime());
+        printProcessSettings();
+    }
+
+    private void printProcessSettings() {
+        VirtualMachine vm = VirtualMachine.get(false);
+        LOGGER.info("JVM Settings: heap max memory {}, non-heap max memory {}",
+                formatBytes(vm.getHeapTotalMemory()), formatBytes(vm.getNonHeapTotalMemory()));
+        LOGGER.info("Process Settings: max memory {}, max cpu {}",
+                formatBytes(VirtualMachineUtils.getMaximumMemory()), formatBytes(vm.getNonHeapTotalMemory()));
     }
 
 }
