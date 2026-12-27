@@ -1,19 +1,17 @@
 package net.microfalx.bootstrap.web.util;
 
 import jakarta.servlet.http.HttpServletRequest;
-import net.microfalx.lang.StringUtils;
 import net.microfalx.lang.UriUtils;
 import org.springframework.util.AntPathMatcher;
 import org.springframework.util.PathMatcher;
 import org.springframework.web.servlet.HandlerMapping;
 
-import java.util.Arrays;
 import java.util.Set;
 import java.util.concurrent.CopyOnWriteArraySet;
 
 import static net.microfalx.lang.ArgumentUtils.requireNonNull;
-import static net.microfalx.lang.StringUtils.*;
-import static net.microfalx.lang.UriUtils.SLASH;
+import static net.microfalx.lang.StringUtils.addStartSlash;
+import static net.microfalx.lang.StringUtils.removeStartSlash;
 
 /**
  * A utility class which filters paths based on exclusion rules.
@@ -131,7 +129,7 @@ public class PathFilter {
     public static String getRequestPattern(HttpServletRequest request) {
         requireNonNull(request);
         String matchedPattern = (String) request.getAttribute(HandlerMapping.BEST_MATCHING_PATTERN_ATTRIBUTE);
-        if (matchedPattern == null) matchedPattern = getRootPath(request.getRequestURI(), -1);
+        if (matchedPattern == null) matchedPattern = UriUtils.getRootPath(request.getRequestURI(), -1);
         return addStartSlash(matchedPattern);
     }
 
@@ -154,7 +152,7 @@ public class PathFilter {
      */
     public static String getRootPath(HttpServletRequest request, int parts) {
         requireNonNull(request);
-        return getRootPath(request.getRequestURI(), parts);
+        return UriUtils.getRootPath(request.getRequestURI(), parts);
     }
 
     private void registerDefaultPaths() {
@@ -189,18 +187,4 @@ public class PathFilter {
         registerExclusionPattern("**/*.sql");
     }
 
-    private static String getRootPath(String path, int parts) {
-        String[] fragments = StringUtils.split(path, "/");
-        if (fragments.length == 0) return SLASH;
-        int finalParts = parts;
-        if (finalParts <= 0) {
-            // if in auto mode, if it is longer than 3
-            if (fragments.length >= 3) {
-                finalParts = 2;
-            } else {
-                finalParts = 1;
-            }
-        }
-        return addStartSlash(defaultIfEmpty(StringUtils.join("/", Arrays.copyOf(fragments, finalParts)), SLASH));
-    }
 }
