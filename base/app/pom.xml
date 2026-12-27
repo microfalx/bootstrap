@@ -45,6 +45,11 @@
             <version>${project.version}</version>
         </dependency>
 
+        <dependency>
+            <groupId>net.microfalx</groupId>
+            <artifactId>jvm</artifactId>
+        </dependency>
+
     </dependencies>
 
 </project>
