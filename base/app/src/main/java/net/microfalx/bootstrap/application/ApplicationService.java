@@ -93,9 +93,15 @@ public final class ApplicationService implements InitializingBean {
         application.version = getVersion();
         application.buildNumber = getBuildNumber();
         application.buildTime = getBuildTime();
+        System.setProperty("application.name", application.getId());
+        System.setProperty("application.description", application.getDescription());
         System.setProperty("application.version", application.getVersion());
         System.setProperty("application.build.number", application.getBuildNumber());
         System.setProperty("application.build.time", application.getBuildTime());
+        System.setProperty("info.app.name", application.getId());
+        System.setProperty("info.app.description", application.getDescription());
+        System.setProperty("info.app.version", application.getVersion());
+        System.setProperty("info.app.owner", application.getVendor());
         registerApplicationProperties(environment);
     }
 
