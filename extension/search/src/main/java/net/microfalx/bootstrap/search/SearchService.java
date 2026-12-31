@@ -3,6 +3,7 @@ package net.microfalx.bootstrap.search;
 import net.microfalx.bootstrap.content.ContentService;
 import net.microfalx.bootstrap.core.async.ThreadPoolFactory;
 import net.microfalx.bootstrap.core.i18n.I18nService;
+import net.microfalx.bootstrap.core.utils.RetryUtils;
 import net.microfalx.bootstrap.resource.ResourceService;
 import net.microfalx.lang.ClassUtils;
 import net.microfalx.lang.ConcurrencyUtils;
@@ -24,10 +25,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.InitializingBean;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.retry.RetryCallback;
-import org.springframework.retry.RetryContext;
-import org.springframework.retry.RetryListener;
-import org.springframework.retry.support.RetryTemplate;
+import org.springframework.core.retry.RetryTemplate;
 import org.springframework.stereotype.Service;
 
 import java.io.IOException;
@@ -232,15 +230,11 @@ public class SearchService implements InitializingBean {
         requireNonNull(id);
         LOGGER.info("Searching for document with identifier '{}'", id);
         try {
-            RetryTemplate retryTemplate = new RetryTemplate();
-            retryTemplate.registerListener(new RetryListener() {
-                @Override
-                public <T, E extends Throwable> void onError(RetryContext context, RetryCallback<T, E> callback, Throwable throwable) {
-                    LOGGER.info("Failed to find document with id {}, root cause: {}", id, getRootCauseDescription(throwable));
-                    releaseSearcher();
-                }
+            RetryTemplate retryTemplate = RetryUtils.createTemplateWithListener(throwable -> {
+                LOGGER.info("Failed to find document with id {}, root cause: {}", id, getRootCauseDescription(throwable));
+                releaseSearcher();
             });
-            return retryTemplate.execute((RetryCallback<Document, Exception>) context -> doFind(id));
+            return RetryUtils.execute(retryTemplate, () -> doFind(id));
         } catch (Exception e) {
             throw new SearchException("Exception during find for '" + id + "'", e);
         }
@@ -258,7 +252,7 @@ public class SearchService implements InitializingBean {
         try {
             Query parsedQuery = createQuery(query, "Searching");
             RetryTemplate retryTemplate = createTemplate(query);
-            return retryTemplate.execute((RetryCallback<SearchResult, Exception>) context -> doSearch(parsedQuery, query));
+            return RetryUtils.execute(retryTemplate, () -> doSearch(parsedQuery, query));
         } catch (IndexNotFoundException e) {
             return new SearchResult(query);
         } catch (SearchException e) {
@@ -312,8 +306,7 @@ public class SearchService implements InitializingBean {
             if (query.getStartTime() == null) query.setStartTime(ZonedDateTime.now().minusHours(24));
             Query parsedQuery = createQuery(query, "Extract field trends");
             RetryTemplate retryTemplate = createTemplate(query);
-            return retryTemplate.execute((RetryCallback<Collection<Matrix>, Exception>) context
-                    -> doGetFieldsTrends(parsedQuery, timestampField, fields, step));
+            return RetryUtils.execute(retryTemplate, () -> doGetFieldsTrends(parsedQuery, timestampField, fields, step));
         } catch (SearchException e) {
             throw e;
         } catch (Exception e) {
@@ -354,7 +347,7 @@ public class SearchService implements InitializingBean {
             if (query.getStartTime() == null) query.setStartTime(ZonedDateTime.now().minusHours(24));
             Query parsedQuery = createQuery(query, "Extract document trends");
             RetryTemplate retryTemplate = createTemplate(query);
-            return retryTemplate.execute((RetryCallback<Matrix, Exception>) context -> doGetDocumentTrend(parsedQuery, timestampField, step));
+            return RetryUtils.execute(retryTemplate, () -> doGetDocumentTrend(parsedQuery, timestampField, step));
         } catch (SearchException e) {
             throw e;
         } catch (Exception e) {
@@ -455,16 +448,12 @@ public class SearchService implements InitializingBean {
     }
 
     private <T> T doWithIndex(String operation, Function<IndexReader, T> callback) {
-        RetryTemplate retryTemplate = new RetryTemplate();
-        retryTemplate.registerListener(new RetryListener() {
-            @Override
-            public <T, E extends Throwable> void onError(RetryContext context, RetryCallback<T, E> callback, Throwable throwable) {
-                LOGGER.info("Failure detected during action '{}', root cause: {}", operation, getRootCauseDescription(throwable));
-                releaseSearcher();
-            }
+        RetryTemplate retryTemplate = RetryUtils.createTemplateWithListener(throwable -> {
+            LOGGER.info("Failure detected during action '{}', root cause: {}", operation, getRootCauseDescription(throwable));
+            releaseSearcher();
         });
         try {
-            return retryTemplate.execute((RetryCallback<T, Exception>) context -> {
+            return RetryUtils.execute(retryTemplate, () -> {
                 IndexReader indexReader = getIndexSearcher().getIndexReader();
                 return SEARCH_METRICS.time(toIdentifier(capitalizeWords(operation)), () -> callback.apply(indexReader));
             });
@@ -638,13 +627,9 @@ public class SearchService implements InitializingBean {
     }
 
     private RetryTemplate createTemplate(SearchQuery searchQuery) {
-        RetryTemplate retryTemplate = new RetryTemplate();
-        retryTemplate.registerListener(new RetryListener() {
-            @Override
-            public <T, E extends Throwable> void onError(RetryContext context, RetryCallback<T, E> callback, Throwable throwable) {
-                LOGGER.info("Failed to search for '" + searchQuery + ", root cause: " + getRootCauseDescription(throwable));
-                releaseSearcher();
-            }
+        RetryTemplate retryTemplate = RetryUtils.createTemplateWithListener(throwable -> {
+            LOGGER.info("Failed to search for '" + searchQuery + ", root cause: " + getRootCauseDescription(throwable));
+            releaseSearcher();
         });
         return retryTemplate;
     }

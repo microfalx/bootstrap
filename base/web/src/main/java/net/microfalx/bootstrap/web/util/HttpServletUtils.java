@@ -5,7 +5,7 @@ import net.microfalx.bootstrap.core.utils.Failure;
 import net.microfalx.lang.ClassUtils;
 import net.microfalx.lang.Identifiable;
 import net.microfalx.lang.TimeUtils;
-import org.eclipse.jetty.ee10.servlet.QuietServletException;
+import org.eclipse.jetty.ee11.servlet.QuietServletException;
 import org.eclipse.jetty.io.EofException;
 import org.springframework.web.HttpMediaTypeException;
 import org.springframework.web.servlet.NoHandlerFoundException;

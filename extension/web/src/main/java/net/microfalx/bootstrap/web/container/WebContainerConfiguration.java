@@ -1,7 +1,7 @@
 package net.microfalx.bootstrap.web.container;
 
 import org.eclipse.jetty.util.thread.QueuedThreadPool;
-import org.springframework.boot.web.embedded.jetty.JettyServletWebServerFactory;
+import org.springframework.boot.jetty.servlet.JettyServletWebServerFactory;
 import org.springframework.boot.web.server.WebServerFactoryCustomizer;
 import org.springframework.boot.web.servlet.FilterRegistrationBean;
 import org.springframework.context.annotation.Bean;

@@ -1,18 +1,18 @@
 package net.microfalx.bootstrap.dataset;
 
-import com.fasterxml.jackson.core.util.DefaultIndenter;
-import com.fasterxml.jackson.core.util.DefaultPrettyPrinter;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.ObjectWriter;
-import com.fasterxml.jackson.databind.json.JsonMapper;
-import com.fasterxml.jackson.databind.node.ArrayNode;
-import com.fasterxml.jackson.databind.node.ObjectNode;
 import lombok.Getter;
 import lombok.Setter;
 import net.microfalx.bootstrap.model.Field;
 import net.microfalx.resource.Resource;
 import net.microfalx.resource.TemporaryFileResource;
 import org.springframework.data.domain.Page;
+import tools.jackson.core.util.DefaultIndenter;
+import tools.jackson.core.util.DefaultPrettyPrinter;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectWriter;
+import tools.jackson.databind.json.JsonMapper;
+import tools.jackson.databind.node.ArrayNode;
+import tools.jackson.databind.node.ObjectNode;
 
 import java.time.format.DateTimeFormatter;
 import java.time.temporal.Temporal;
@@ -33,7 +33,7 @@ public class JSONDataSetExport<M, F extends Field<M>, ID> extends DataSetExport<
         List<M> models = page.orElse(Page.empty()).getContent();
         Resource resource = TemporaryFileResource.file("temp", "json");
         try {
-            ObjectMapper objectMapper = new JsonMapper();
+            ObjectMapper objectMapper = JsonMapper.builderWithJackson2Defaults().build();
             ObjectNode rootObject = null;
             ArrayNode rootArray = null;
             if (shouldExportOnlyData()) {
@@ -47,7 +47,7 @@ public class JSONDataSetExport<M, F extends Field<M>, ID> extends DataSetExport<
             DefaultPrettyPrinter printer = new DefaultPrettyPrinter();
             printer.indentArraysWith(DefaultIndenter.SYSTEM_LINEFEED_INSTANCE);
             printer.indentObjectsWith(DefaultIndenter.SYSTEM_LINEFEED_INSTANCE);
-            ObjectWriter writer = objectMapper.writer(printer);
+            ObjectWriter writer = objectMapper.writer().with(printer);
             if (rootObject != null) {
                 writer.writeValue(resource.getWriter(), rootObject);
             } else {

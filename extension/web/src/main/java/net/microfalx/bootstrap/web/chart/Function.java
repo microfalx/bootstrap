@@ -1,13 +1,12 @@
 package net.microfalx.bootstrap.web.chart;
 
-import com.fasterxml.jackson.core.JsonGenerator;
-import com.fasterxml.jackson.databind.JsonSerializer;
-import com.fasterxml.jackson.databind.SerializerProvider;
-import com.fasterxml.jackson.databind.annotation.JsonSerialize;
 import lombok.Data;
 import lombok.ToString;
+import tools.jackson.core.JsonGenerator;
+import tools.jackson.databind.SerializationContext;
+import tools.jackson.databind.ValueSerializer;
+import tools.jackson.databind.annotation.JsonSerialize;
 
-import java.io.IOException;
 import java.util.Arrays;
 import java.util.Collection;
 import java.util.Collections;
@@ -61,10 +60,10 @@ public class Function {
         }
     }
 
-    public static class FunctionSerializer extends JsonSerializer<Function> {
+    public static class FunctionSerializer extends ValueSerializer<Function> {
 
         @Override
-        public void serialize(Function value, JsonGenerator gen, SerializerProvider serializers) throws IOException {
+        public void serialize(Function value, JsonGenerator gen, SerializationContext serializers) {
             StringBuilder builder = new StringBuilder();
             int indent = 0;
             if (value.name != null) {

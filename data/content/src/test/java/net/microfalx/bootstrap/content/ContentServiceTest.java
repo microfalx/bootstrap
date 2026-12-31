@@ -43,7 +43,7 @@ class ContentServiceTest extends ServiceUnitTestCase {
     @Test
     void parseHtml() throws IOException {
         contentService.parse(ClassPathResource.file("test1.html"), new CountElementsContentHandler());
-        assertEquals(30, elementCount.get());
+        assertEquals(31, elementCount.get());
         assertEquals(40, textCount.get());
     }
 

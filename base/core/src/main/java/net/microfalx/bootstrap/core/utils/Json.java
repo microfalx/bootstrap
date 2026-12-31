@@ -1,14 +1,15 @@
 package net.microfalx.bootstrap.core.utils;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.*;
-import com.fasterxml.jackson.databind.Module;
-import com.fasterxml.jackson.databind.module.SimpleModule;
-import com.fasterxml.jackson.databind.type.CollectionType;
-import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
 import net.microfalx.lang.IOUtils;
 import net.microfalx.lang.ObjectUtils;
 import net.microfalx.resource.Resource;
+import tools.jackson.core.JacksonException;
+import tools.jackson.core.json.JsonReadFeature;
+import tools.jackson.databind.*;
+import tools.jackson.databind.cfg.DateTimeFeature;
+import tools.jackson.databind.json.JsonMapper;
+import tools.jackson.databind.module.SimpleModule;
+import tools.jackson.databind.type.CollectionType;
 
 import java.io.*;
 import java.time.LocalDateTime;
@@ -33,14 +34,14 @@ public class Json {
 
     private static volatile ObjectMapper cachedObjectMapper;
     private static volatile SimpleModule cachedModule;
-    private static final Collection<Module> modules = new CopyOnWriteArrayList<>();
+    private static final Collection<JacksonModule> modules = new CopyOnWriteArrayList<>();
 
     /**
      * Registers a new module.
      *
      * @param module the module to register
      */
-    public static void registerModule(Module module) {
+    public static void registerModule(JacksonModule module) {
         requireNonNull(module);
         modules.add(module);
         reset();
@@ -54,7 +55,7 @@ public class Json {
      * @param deserializer the deserializer to register
      * @param <T>          the type for which the serializer and deserializer should be registered
      */
-    public static synchronized <T> void registerSerde(Class<T> type, JsonSerializer<T> serializer, JsonDeserializer<T> deserializer) {
+    public static synchronized <T> void registerSerde(Class<T> type, ValueSerializer<T> serializer, ValueDeserializer<T> deserializer) {
         requireNonNull(type);
         requireNonNull(serializer);
         requireNonNull(deserializer);
@@ -74,7 +75,7 @@ public class Json {
         if (value == null) return null;
         try {
             return getObjectMapper().writeValueAsString(value);
-        } catch (JsonProcessingException e) {
+        } catch (JacksonException e) {
             return rethrowExceptionAndReturn(e);
         }
     }
@@ -89,7 +90,7 @@ public class Json {
         if (value == null) return null;
         try {
             return getObjectMapper().writeValueAsBytes(value);
-        } catch (JsonProcessingException e) {
+        } catch (JacksonException e) {
             return rethrowExceptionAndReturn(e);
         }
     }
@@ -209,25 +210,19 @@ public class Json {
     }
 
     private static ObjectMapper createObjectMapper() {
-        ObjectMapper objectMapper = new ObjectMapper();
-        objectMapper.configure(com.fasterxml.jackson.core.JsonParser.Feature.ALLOW_UNQUOTED_FIELD_NAMES, true);
-        objectMapper.configure(com.fasterxml.jackson.core.JsonParser.Feature.ALLOW_SINGLE_QUOTES, true);
-        objectMapper.configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
-
-        objectMapper.registerModule(getModule());
-        for (Module module : modules) {
-            objectMapper.registerModule(module);
-        }
-
-        JavaTimeModule timeModule = new JavaTimeModule();
+        SimpleModule timeModule = new SimpleModule();
         timeModule.addSerializer(LocalDateTime.class, new JsonSerde.SystemZoneLocalDateTimeSerializer());
         timeModule.addDeserializer(LocalDateTime.class, new JsonSerde.SystemZoneLocalDateTimeDeserializer());
-        objectMapper.registerModule(timeModule);
 
-        objectMapper.enable(SerializationFeature.INDENT_OUTPUT);
-        objectMapper.disable(SerializationFeature.WRITE_DATES_AS_TIMESTAMPS);
-        objectMapper.disable(SerializationFeature.WRITE_DURATIONS_AS_TIMESTAMPS);
-        return objectMapper;
+        return JsonMapper.builderWithJackson2Defaults()
+                .enable(JsonReadFeature.ALLOW_UNQUOTED_PROPERTY_NAMES, JsonReadFeature.ALLOW_SINGLE_QUOTES)
+                .disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES)
+                .enable(SerializationFeature.INDENT_OUTPUT)
+                .disable(DateTimeFeature.WRITE_DATES_AS_TIMESTAMPS, DateTimeFeature.WRITE_DURATIONS_AS_TIMESTAMPS)
+                .addModule(getModule())
+                .addModules(modules)
+                .addModule(timeModule)
+                .build();
     }
 
     static synchronized SimpleModule getModule() {

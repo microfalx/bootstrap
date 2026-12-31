@@ -2,6 +2,7 @@ package net.microfalx.bootstrap.search;
 
 import net.microfalx.bootstrap.content.ContentService;
 import net.microfalx.bootstrap.core.async.ThreadPoolFactory;
+import net.microfalx.bootstrap.core.utils.RetryUtils;
 import net.microfalx.bootstrap.resource.ResourceService;
 import net.microfalx.lang.ClassUtils;
 import net.microfalx.lang.FormatterUtils;
@@ -20,7 +21,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.DisposableBean;
 import org.springframework.beans.factory.InitializingBean;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.retry.support.RetryTemplate;
+import org.springframework.core.retry.RetryTemplate;
 import org.springframework.stereotype.Service;
 
 import java.io.File;
@@ -380,7 +381,7 @@ public class IndexService implements InitializingBean, DisposableBean {
     private <R> R doWithIndex(String name, Indexer.Callback<R> callback) {
         try {
             RetryTemplate template = createRetryTemplate();
-            return template.execute(context -> {
+            return RetryUtils.execute(template, () -> {
                 Indexer index = openIndexer();
                 return index.doWithIndex(name, callback);
             });

@@ -1,14 +1,16 @@
 package net.microfalx.bootstrap.web.event;
 
-import com.fasterxml.jackson.core.JacksonException;
-import com.fasterxml.jackson.core.JsonGenerator;
-import com.fasterxml.jackson.core.JsonParser;
-import com.fasterxml.jackson.databind.*;
-import com.fasterxml.jackson.databind.node.ArrayNode;
 import net.microfalx.lang.ClassUtils;
 import net.microfalx.lang.ReflectionUtils;
 import org.apache.commons.lang3.mutable.MutableInt;
 import org.joor.Reflect;
+import tools.jackson.core.JacksonException;
+import tools.jackson.core.JsonGenerator;
+import tools.jackson.core.JsonParser;
+import tools.jackson.core.json.JsonReadFeature;
+import tools.jackson.databind.*;
+import tools.jackson.databind.json.JsonMapper;
+import tools.jackson.databind.node.ArrayNode;
 
 import java.io.IOException;
 import java.io.StringWriter;
@@ -36,7 +38,7 @@ public class EventSerde {
     public JsonNode read(String payload) {
         try {
             return getMapper().readTree(payload);
-        } catch (IOException e) {
+        } catch (JacksonException e) {
             throw new EventException("Cannot read event payload", e);
         }
     }
@@ -50,9 +52,9 @@ public class EventSerde {
      */
     public String serialize(Event event) throws IOException {
         StringWriter writer = new StringWriter();
-        JsonGenerator generator = objectMapper.createGenerator(writer);
+        JsonGenerator generator = getMapper().createGenerator(writer);
         Serializer serializer = new Serializer();
-        serializer.serialize(event, generator, objectMapper.getSerializerProvider());
+        serializer.serialize(event, generator, getMapper()._serializationContext());
         return writer.toString();
     }
 
@@ -102,14 +104,13 @@ public class EventSerde {
 
     private ObjectMapper getMapper() {
         if (objectMapper == null) {
-            objectMapper = new ObjectMapper();
-            objectMapper.configure(com.fasterxml.jackson.core.JsonParser.Feature.ALLOW_UNQUOTED_FIELD_NAMES, true);
-            objectMapper.configure(com.fasterxml.jackson.core.JsonParser.Feature.ALLOW_SINGLE_QUOTES, true);
+            objectMapper = JsonMapper.builderWithJackson2Defaults()
+                    .enable(JsonReadFeature.ALLOW_UNQUOTED_PROPERTY_NAMES, JsonReadFeature.ALLOW_SINGLE_QUOTES).build();
         }
         return objectMapper;
     }
 
-    static final class Deserializer extends JsonDeserializer<Event> {
+    static final class Deserializer extends ValueDeserializer<Event> {
 
         private final Event event;
 
@@ -119,20 +120,20 @@ public class EventSerde {
         }
 
         @Override
-        public Event deserialize(JsonParser p, DeserializationContext ctxt) throws IOException, JacksonException {
+        public Event deserialize(JsonParser p, DeserializationContext ctxt) {
             return null;
         }
     }
 
-    static final class Serializer extends JsonSerializer<Event> {
+    static final class Serializer extends ValueSerializer<Event> {
 
         @Override
-        public void serialize(Event value, JsonGenerator gen, SerializerProvider serializers) throws IOException {
+        public void serialize(Event value, JsonGenerator gen, SerializationContext serializers) {
             Collection<Reflect> fields = Reflect.onClass(value.getClass()).fields().values();
             //serializers.findTypedValueSerializer()
             for (Reflect field : fields) {
                 Object fieldValue = field.get();
-                gen.writeObjectField("a", fieldValue);
+                gen.writePOJOProperty("a", fieldValue);
             }
         }
     }

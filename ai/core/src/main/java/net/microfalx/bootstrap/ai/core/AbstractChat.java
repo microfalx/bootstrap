@@ -11,6 +11,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.ai.chat.client.advisor.MessageChatMemoryAdvisor;
 import org.springframework.ai.chat.client.advisor.api.Advisor;
+import org.springframework.ai.chat.client.advisor.api.MemoryAdvisor;
 import org.springframework.ai.chat.memory.ChatMemory;
 import org.springframework.ai.chat.model.ChatModel;
 import org.springframework.ai.chat.model.ChatResponse;
@@ -455,11 +456,10 @@ public abstract class AbstractChat extends NamedAndTaggedIdentifyAware<String> i
         summarize(builder.toString().trim());
     }
 
-    private ChatOptions createChatOptions() {
-        ChatOptions.Builder builder = ChatOptions.builder()
+    private ChatOptions.Builder<?> createChatOptions() {
+        return ChatOptions.builder()
                 .model(model.getModelName())
                 .temperature(model.getTemperature());
-        return builder.build();
     }
 
     private ChatClient createClient() {
@@ -511,7 +511,6 @@ public abstract class AbstractChat extends NamedAndTaggedIdentifyAware<String> i
 
     private List<Advisor> getAdvisors() {
         List<Advisor> advisors = new ArrayList<>();
-        // TODO conversationId(getId()) went away, why?
         advisors.add(MessageChatMemoryAdvisor.builder(chatMemory).build());
         return advisors;
     }
@@ -543,7 +542,7 @@ public abstract class AbstractChat extends NamedAndTaggedIdentifyAware<String> i
 
         @Override
         public void accept(ChatClient.AdvisorSpec advisorSpec) {
-            advisorSpec.advisors(getAdvisors());
+            advisorSpec.advisors(getAdvisors()).param(MemoryAdvisor.CONVERSATION_ID, getId());
         }
     }
 

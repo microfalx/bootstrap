@@ -1,7 +1,7 @@
 package net.microfalx.bootstrap.web.event;
 
-import com.fasterxml.jackson.databind.JsonNode;
 import net.microfalx.lang.annotation.Name;
+import tools.jackson.databind.JsonNode;
 
 import static net.microfalx.lang.ArgumentUtils.requireNonNull;
 
@@ -20,7 +20,7 @@ public class EventUtilities {
         requireNonNull(node);
         JsonNode nameNode = node.get("name");
         if (nameNode == null) throw new EventException("Event name is not set for event " + node.toPrettyString());
-        return nameNode.asText();
+        return nameNode.asString();
     }
 
     /**

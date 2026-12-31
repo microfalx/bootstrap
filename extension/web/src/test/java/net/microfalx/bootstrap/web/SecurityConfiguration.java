@@ -10,9 +10,7 @@ public class SecurityConfiguration {
 
     @Bean
     public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
-        http.authorizeRequests()
-                .anyRequest()
-                .permitAll();
+        http.authorizeHttpRequests(registry -> registry.anyRequest().permitAll());
         return http.build();
     }
 }

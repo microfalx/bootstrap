@@ -6,19 +6,13 @@ import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Role;
-import org.springframework.retry.RetryPolicy;
-import org.springframework.retry.annotation.EnableRetry;
-import org.springframework.retry.backoff.ExponentialRandomBackOffPolicy;
-import org.springframework.retry.policy.CircuitBreakerRetryPolicy;
-import org.springframework.retry.policy.CompositeRetryPolicy;
-import org.springframework.retry.policy.ExceptionClassifierRetryPolicy;
-import org.springframework.retry.policy.TimeoutRetryPolicy;
-import org.springframework.retry.support.RetryTemplate;
+import org.springframework.core.retry.RetryPolicy;
+import org.springframework.core.retry.RetryTemplate;
+import org.springframework.resilience.annotation.EnableResilientMethods;
 
-import java.util.ArrayList;
-import java.util.List;
+import java.time.Duration;
 
-@EnableRetry
+@EnableResilientMethods
 @Configuration
 public class RetryConfiguration {
 
@@ -28,25 +22,14 @@ public class RetryConfiguration {
     @Role(BeanDefinition.ROLE_INFRASTRUCTURE)
     @ConditionalOnMissingBean(RetryTemplate.class)
     public RetryTemplate retryTemplate() {
-        RetryTemplate retryTemplate = new RetryTemplate();
-        List<RetryPolicy> retryPolicies = new ArrayList<>();
-
-        ExponentialRandomBackOffPolicy exponentialBackOffPolicy = new ExponentialRandomBackOffPolicy();
-        exponentialBackOffPolicy.setInitialInterval(properties.getInitialInterval());
-        exponentialBackOffPolicy.setMaxInterval(properties.getMaxInterval());
-        exponentialBackOffPolicy.setMultiplier(properties.getMultiplier());
-
-        ExceptionClassifierRetryPolicy exceptionClassifierRetryPolicy = new ExceptionClassifierRetryPolicy();
-        retryPolicies.add(exceptionClassifierRetryPolicy);
-        CircuitBreakerRetryPolicy circuitBreakerRetryPolicy = new CircuitBreakerRetryPolicy();
-        retryPolicies.add(circuitBreakerRetryPolicy);
-        TimeoutRetryPolicy timeoutRetryPolicy = new TimeoutRetryPolicy();
-        timeoutRetryPolicy.setTimeout(properties.getMaxInterval());
-        retryPolicies.add(timeoutRetryPolicy);
-        CompositeRetryPolicy retryPolicy = new CompositeRetryPolicy();
-        retryPolicy.setPolicies(retryPolicies.toArray(new RetryPolicy[0]));
-        retryTemplate.setRetryPolicy(retryPolicy);
-
-        return retryTemplate;
+        RetryPolicy retryPolicy = RetryPolicy.builder()
+                .maxRetries(Math.max(0, properties.getMaxAttempts() - 1))
+                .delay(Duration.ofMillis(properties.getInitialInterval()))
+                .jitter(Duration.ofMillis(properties.getInitialInterval() / 2))
+                .multiplier(properties.getMultiplier())
+                .maxDelay(Duration.ofMillis(properties.getMaxInterval()))
+                .timeout(Duration.ofMillis(properties.getMaxInterval()))
+                .build();
+        return new RetryTemplate(retryPolicy);
     }
 }

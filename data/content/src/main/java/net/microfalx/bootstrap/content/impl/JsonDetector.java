@@ -1,14 +1,15 @@
 package net.microfalx.bootstrap.content.impl;
 
-import com.fasterxml.jackson.core.JacksonException;
-import com.fasterxml.jackson.core.JsonParseException;
-import com.fasterxml.jackson.core.JsonParser;
-import com.fasterxml.jackson.core.JsonToken;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import net.microfalx.bootstrap.content.ContentUtils;
 import org.apache.tika.detect.Detector;
+import org.apache.tika.io.TikaInputStream;
 import org.apache.tika.metadata.Metadata;
 import org.apache.tika.mime.MediaType;
+import org.apache.tika.parser.ParseContext;
+import tools.jackson.core.JacksonException;
+import tools.jackson.core.JsonParser;
+import tools.jackson.core.JsonToken;
+import tools.jackson.databind.ObjectMapper;
 
 import java.io.IOException;
 import java.io.InputStream;
@@ -22,12 +23,12 @@ public class JsonDetector implements Detector {
     private static final MediaType APPLICATION_JSON = MediaType.parse("application/json");
 
     @Override
-    public MediaType detect(InputStream input, Metadata metadata) throws IOException {
+    public MediaType detect(TikaInputStream input, Metadata metadata, ParseContext context) throws IOException {
         if (seemsJson(input)) {
             input.mark(BYTES_TO_TEST);
             try {
                 ObjectMapper objectMapper = ContentUtils.createObjectMapper();
-                final JsonParser parser = objectMapper.getFactory().createParser(input);
+                final JsonParser parser = objectMapper.createParser(input);
                 int tokenCount = 0;
                 for (int i = 0; i < TOKENS_TO_TEST; i++) {
                     JsonToken token = parser.nextToken();
@@ -35,10 +36,8 @@ public class JsonDetector implements Detector {
                     tokenCount++;
                 }
                 return tokenCount > 2 ? APPLICATION_JSON : OCTET_STREAM;
-            } catch (JsonParseException e) {
-                // if we cannot parse, it is not a JSON
             } catch (JacksonException e) {
-                // just in case, catch the root exception, maybe log since this should not happen?
+                // if we cannot parse, it is not a JSON
             } finally {
                 input.reset();
             }

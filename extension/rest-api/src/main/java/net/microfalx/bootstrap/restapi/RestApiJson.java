@@ -1,7 +1,7 @@
 package net.microfalx.bootstrap.restapi;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
 
 import java.io.IOException;
 import java.io.OutputStream;
@@ -15,7 +15,7 @@ import static net.microfalx.lang.ArgumentUtils.requireNonNull;
 public class RestApiJson<T> {
 
     private final Class<T> type;
-    private final ObjectMapper mapper = new ObjectMapper();
+    private final ObjectMapper mapper = JsonMapper.builderWithJackson2Defaults().build();
 
     public static final RestApiJson<Object> DEFAULT = create();
 
@@ -42,7 +42,6 @@ public class RestApiJson<T> {
     private RestApiJson(Class<T> type) {
         requireNonNull(type);
         this.type = type;
-        setup();
     }
 
     /**
@@ -76,9 +75,5 @@ public class RestApiJson<T> {
      */
     public String asString(T value) throws IOException {
         return mapper.writeValueAsString(value);
-    }
-
-    private void setup() {
-        mapper.registerModule(new JavaTimeModule());
     }
 }

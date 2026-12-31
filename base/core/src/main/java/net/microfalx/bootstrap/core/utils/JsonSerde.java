@@ -1,14 +1,13 @@
 package net.microfalx.bootstrap.core.utils;
 
-import com.fasterxml.jackson.core.JsonGenerator;
-import com.fasterxml.jackson.core.JsonParser;
-import com.fasterxml.jackson.databind.DeserializationContext;
-import com.fasterxml.jackson.databind.JsonDeserializer;
-import com.fasterxml.jackson.databind.JsonSerializer;
-import com.fasterxml.jackson.databind.SerializerProvider;
 import net.microfalx.lang.StringUtils;
+import tools.jackson.core.JsonGenerator;
+import tools.jackson.core.JsonParser;
+import tools.jackson.databind.DeserializationContext;
+import tools.jackson.databind.SerializationContext;
+import tools.jackson.databind.ValueDeserializer;
+import tools.jackson.databind.ValueSerializer;
 
-import java.io.IOException;
 import java.time.LocalDateTime;
 import java.time.OffsetDateTime;
 import java.time.ZoneId;
@@ -20,10 +19,10 @@ import java.time.format.DateTimeFormatter;
  */
 public class JsonSerde {
 
-    public static class SystemZoneLocalDateTimeSerializer extends JsonSerializer<LocalDateTime> {
+    public static class SystemZoneLocalDateTimeSerializer extends ValueSerializer<LocalDateTime> {
 
         @Override
-        public void serialize(LocalDateTime value, JsonGenerator gen, SerializerProvider serializers) throws IOException {
+        public void serialize(LocalDateTime value, JsonGenerator gen, SerializationContext serializers) {
             if (value == null) {
                 gen.writeNull();
             } else {
@@ -34,11 +33,11 @@ public class JsonSerde {
         }
     }
 
-    public static class SystemZoneLocalDateTimeDeserializer extends JsonDeserializer<LocalDateTime> {
+    public static class SystemZoneLocalDateTimeDeserializer extends ValueDeserializer<LocalDateTime> {
 
         @Override
-        public LocalDateTime deserialize(JsonParser p, DeserializationContext ctxt) throws IOException {
-            String text = p.getText();
+        public LocalDateTime deserialize(JsonParser p, DeserializationContext ctxt) {
+            String text = p.getString();
             if (StringUtils.isEmpty(text)) return null;
             // Parse as OffsetDateTime (safer than ZonedDateTime for JSON)
             OffsetDateTime odt = OffsetDateTime.parse(text, DateTimeFormatter.ISO_OFFSET_DATE_TIME);

@@ -5,6 +5,7 @@ import net.microfalx.bootstrap.content.ContentService;
 import net.microfalx.resource.MimeType;
 import net.microfalx.resource.Resource;
 import org.apache.commons.lang3.StringUtils;
+import org.apache.tika.metadata.HttpHeaders;
 import org.apache.tika.metadata.Metadata;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -97,7 +98,7 @@ public class TextExtractor {
         }
         MimeType mimeType = MimeType.get(body.getMimeType());
         Metadata metadata = new Metadata();
-        metadata.set(Metadata.CONTENT_TYPE, mimeType.getValue());
+        metadata.set(HttpHeaders.CONTENT_TYPE, mimeType.getValue());
         Content content = contentService.extract(body, false, metadata);
         builder.append(content.loadAsString());
         return builder.toString();

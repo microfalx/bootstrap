@@ -5,19 +5,21 @@ import com.google.common.cache.CacheBuilder;
 import net.microfalx.bootstrap.content.impl.JsonDetector;
 import net.microfalx.lang.ClassUtils;
 import net.microfalx.resource.*;
-import org.apache.tika.config.TikaConfig;
 import org.apache.tika.detect.CompositeDetector;
+import org.apache.tika.detect.DefaultDetector;
 import org.apache.tika.detect.Detector;
 import org.apache.tika.exception.TikaException;
 import org.apache.tika.exception.ZeroByteFileException;
+import org.apache.tika.io.TikaInputStream;
 import org.apache.tika.langdetect.optimaize.OptimaizeLangDetector;
 import org.apache.tika.language.detect.LanguageDetector;
 import org.apache.tika.language.detect.LanguageResult;
 import org.apache.tika.metadata.Metadata;
 import org.apache.tika.metadata.TikaCoreProperties;
 import org.apache.tika.mime.MediaType;
-import org.apache.tika.parser.AutoDetectParser;
-import org.apache.tika.parser.ParseContext;
+import org.apache.tika.mime.MediaTypeRegistry;
+import org.apache.tika.mime.MimeTypes;
+import org.apache.tika.parser.*;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.InitializingBean;
@@ -26,7 +28,6 @@ import org.xml.sax.ContentHandler;
 import org.xml.sax.SAXException;
 
 import java.io.IOException;
-import java.io.InputStream;
 import java.time.Duration;
 import java.util.Collection;
 import java.util.Collections;
@@ -60,7 +61,8 @@ public class ContentService implements InitializingBean {
     private volatile Detector detector = new CompositeDetector();
     private final List<Detector> detectors = new CopyOnWriteArrayList<>();
     private final Map<String, Fragment> fragments = new ConcurrentHashMap<>();
-    private TikaConfig tikaConfig;
+    private MediaTypeRegistry mediaTypeRegistry;
+    private Parser parser;
 
     /**
      * Registers a custom text detector.
@@ -77,7 +79,7 @@ public class ContentService implements InitializingBean {
         requireNonNull(detector);
         LOGGER.info("Register text detector '{}'", ClassUtils.getName(detector));
         detectors.add(detector);
-        this.detector = new CompositeDetector(tikaConfig.getMediaTypeRegistry(), detectors);
+        this.detector = new CompositeDetector(mediaTypeRegistry, detectors);
     }
 
     /**
@@ -117,8 +119,9 @@ public class ContentService implements InitializingBean {
         requireNonNull(resource);
         requireNonNull(metadata);
         metadata = updateMetadata(metadata, resource);
-        InputStream inputStream = resource.getInputStream();
-        return detector.detect(inputStream, metadata);
+        try (TikaInputStream inputStream = TikaInputStream.get(resource.getInputStream(), metadata)) {
+            return detector.detect(inputStream, metadata, new ParseContext());
+        }
     }
 
     /**
@@ -417,11 +420,13 @@ public class ContentService implements InitializingBean {
     }
 
     private void setupTika() {
-        tikaConfig = TikaConfig.getDefaultConfig();
-        detectors.add(tikaConfig.getDetector());
+        MimeTypes mimeTypes = MimeTypes.getDefaultMimeTypes();
+        mediaTypeRegistry = mimeTypes.getMediaTypeRegistry();
+        Detector defaultDetector = new DefaultDetector(mimeTypes);
+        detectors.add(defaultDetector);
+        parser = new DefaultParser(mediaTypeRegistry);
         LOGGER.info("Loaded Apache Tika, mime types {}, detector {}, parser {}",
-                tikaConfig.getMediaTypeRegistry().getTypes().size(), ClassUtils.getName(tikaConfig.getDetector()),
-                ClassUtils.getName(tikaConfig.getParser()));
+                mediaTypeRegistry.getTypes().size(), ClassUtils.getName(defaultDetector), ClassUtils.getName(parser));
     }
 
     private void registerTextDetectors() {
@@ -429,8 +434,8 @@ public class ContentService implements InitializingBean {
     }
 
     private void registerSuperTypes() {
-        tikaConfig.getMediaTypeRegistry().addSuperType(MediaType.parse(MimeType.APPLICATION_SQL.getValue()), MediaType.TEXT_PLAIN);
-        tikaConfig.getMediaTypeRegistry().addSuperType(MediaType.parse(MimeType.APPLICATION_JSON.getValue()), MediaType.TEXT_PLAIN);
+        mediaTypeRegistry.addSuperType(MediaType.parse(MimeType.APPLICATION_SQL.getValue()), MediaType.TEXT_PLAIN);
+        mediaTypeRegistry.addSuperType(MediaType.parse(MimeType.APPLICATION_JSON.getValue()), MediaType.TEXT_PLAIN);
     }
 
     private void registerResourceMimeTypeDetector() {
@@ -440,13 +445,12 @@ public class ContentService implements InitializingBean {
     }
 
     private void doParse(Resource resource, ContentHandler contentHandler, Metadata metadata) throws IOException {
-        AutoDetectParser parser = new AutoDetectParser(tikaConfig);
-        parser.setDetector(detector);
+        AutoDetectParser autoDetectParser = new AutoDetectParser(mediaTypeRegistry, parser, detector, new AutoDetectParserConfig());
         metadata = updateMetadata(metadata, resource);
         ParseContext context = new ParseContext();
         try {
-            try (InputStream stream = resource.getInputStream()) {
-                parser.parse(stream, contentHandler, metadata, context);
+            try (TikaInputStream stream = TikaInputStream.get(resource.getInputStream(), metadata)) {
+                autoDetectParser.parse(stream, contentHandler, metadata, context);
             }
         } catch (SAXException e) {
             throw new ContentParsingException("Failed to parse document '" + resource.toURI() + "' due to syntax errors", e);

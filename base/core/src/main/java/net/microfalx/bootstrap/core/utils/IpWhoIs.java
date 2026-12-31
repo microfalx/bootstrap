@@ -1,7 +1,5 @@
 package net.microfalx.bootstrap.core.utils;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.Getter;
 import lombok.ToString;
 import net.microfalx.lang.ExceptionUtils;
@@ -9,6 +7,9 @@ import net.microfalx.lang.IOUtils;
 import net.microfalx.lang.NetworkUtils;
 import net.microfalx.lang.StringUtils;
 import net.microfalx.metrics.Metrics;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
 
 import java.net.URI;
 import java.net.URL;
@@ -80,17 +81,17 @@ public class IpWhoIs implements GeoLocation {
 
     private String getString(JsonNode root, String name) {
         JsonNode child = root.get(name);
-        return child != null ? child.asText() : null;
+        return child != null ? child.asString(null) : null;
     }
 
     private boolean getBoolean(JsonNode root, String name, boolean defaultValue) {
         JsonNode child = root.get(name);
-        return child != null ? child.asBoolean() : defaultValue;
+        return child != null ? child.asBoolean(defaultValue) : defaultValue;
     }
 
     private Double getDouble(JsonNode root, String name) {
         JsonNode child = root.get(name);
-        return child != null ? child.asDouble() : null;
+        return child != null && child.isNumber() ? child.asDouble() : null;
     }
 
     private void resolve() {
@@ -98,7 +99,7 @@ public class IpWhoIs implements GeoLocation {
         try {
             URL url = URI.create(URL + "/" + ip).toURL();
             String json = IOUtils.getInputStreamAsString(url.openStream());
-            ObjectMapper mapper = new ObjectMapper();
+            ObjectMapper mapper = JsonMapper.builderWithJackson2Defaults().build();
             JsonNode root = mapper.readTree(json);
             boolean success = getBoolean(root, "success", false);
             if (success) {

@@ -1,5 +1,6 @@
 package net.microfalx.bootstrap.search;
 
+import net.microfalx.bootstrap.core.utils.RetryUtils;
 import net.microfalx.lang.Identifiable;
 import net.microfalx.lang.Nameable;
 import net.microfalx.lang.TimeUtils;
@@ -10,7 +11,7 @@ import org.apache.lucene.store.Directory;
 import org.apache.lucene.store.FSDirectory;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.retry.support.RetryTemplate;
+import org.springframework.core.retry.RetryTemplate;
 
 import java.io.IOException;
 import java.util.Objects;
@@ -226,7 +227,7 @@ public class Indexer implements Identifiable<String>, Nameable {
             if (!isOpen()) throw new IndexException("Index is closed");
             saveThreadInterruptedFlag();
             RetryTemplate template = createRetryTemplate();
-            return template.execute(context -> metrics.getTimer(name).recordCallable(() -> callback.doWithIndex(indexWriter)));
+            return RetryUtils.execute(template, () -> metrics.getTimer(name).recordCallable(() -> callback.doWithIndex(indexWriter)));
         } catch (Exception e) {
             shouldRelease = isIndexUnusable(e);
             return rethrowExceptionAndReturn(e);

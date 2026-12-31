@@ -1,16 +1,6 @@
 package net.microfalx.bootstrap.ai.core;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
-import com.fasterxml.jackson.core.JacksonException;
-import com.fasterxml.jackson.core.JsonGenerator;
-import com.fasterxml.jackson.core.JsonParser;
-import com.fasterxml.jackson.core.type.TypeReference;
-import com.fasterxml.jackson.databind.DeserializationContext;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.SerializerProvider;
-import com.fasterxml.jackson.databind.deser.std.StdDeserializer;
-import com.fasterxml.jackson.databind.ser.std.StdSerializer;
 import lombok.Getter;
 import lombok.ToString;
 import net.microfalx.bootstrap.ai.api.Content;
@@ -23,8 +13,15 @@ import org.springframework.ai.chat.messages.SystemMessage;
 import org.springframework.ai.chat.messages.ToolResponseMessage;
 import org.springframework.ai.chat.messages.UserMessage;
 import org.springframework.ai.content.MediaContent;
+import tools.jackson.core.JsonGenerator;
+import tools.jackson.core.JsonParser;
+import tools.jackson.core.type.TypeReference;
+import tools.jackson.databind.DeserializationContext;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.SerializationContext;
+import tools.jackson.databind.deser.std.StdDeserializer;
+import tools.jackson.databind.ser.std.StdSerializer;
 
-import java.io.IOException;
 import java.time.ZonedDateTime;
 import java.util.ArrayList;
 import java.util.Collection;
@@ -136,11 +133,11 @@ public class MessageImpl implements Message {
         }
 
         @Override
-        public void serialize(Message value, JsonGenerator gen, SerializerProvider provider) throws IOException {
+        public void serialize(Message value, JsonGenerator gen, SerializationContext provider) {
             gen.writeStartObject();
-            gen.writeStringField("type", value.getType().name());
-            gen.writeFieldName("content");
-            provider.defaultSerializeValue(value.getContent(), gen);
+            gen.writeStringProperty("type", value.getType().name());
+            gen.writeName("content");
+            provider.writeValue(gen, value.getContent());
             gen.writeEndObject();
         }
     }
@@ -152,11 +149,11 @@ public class MessageImpl implements Message {
         }
 
         @Override
-        public Message deserialize(JsonParser p, DeserializationContext ctxt) throws IOException, JacksonException {
-            ObjectMapper codec = (ObjectMapper) p.getCodec();
-            JsonNode node = codec.readTree(p);
-            Message.Type type = EnumUtils.fromName(Message.Type.class, node.get("type").asText(), Type.CUSTOM);
-            List<Content> content = codec.convertValue(node.get("content"), CONTENT_LIST_TYPE);
+        public Message deserialize(JsonParser p, DeserializationContext ctxt) {
+            JsonNode node = ctxt.readTree(p);
+            Message.Type type = EnumUtils.fromName(Message.Type.class, node.get("type").asString(), Type.CUSTOM);
+            List<Content> content = ctxt.readTreeAsValue(node.get("content"),
+                    ctxt.getTypeFactory().constructType(CONTENT_LIST_TYPE));
             return MessageImpl.create(type, content);
         }
     }

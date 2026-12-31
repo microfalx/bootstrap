@@ -4,7 +4,7 @@ import net.microfalx.bootstrap.resource.ResourceService;
 import net.microfalx.bootstrap.template.TemplateProperties;
 import net.microfalx.bootstrap.web.application.ApplicationService;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.autoconfigure.thymeleaf.ThymeleafProperties;
+import org.springframework.boot.thymeleaf.autoconfigure.ThymeleafProperties;
 import org.springframework.context.ApplicationContext;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;

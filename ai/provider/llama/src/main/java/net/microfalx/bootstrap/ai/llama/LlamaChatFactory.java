@@ -8,7 +8,6 @@ import net.microfalx.bootstrap.ai.core.AbstractChatFactory;
 import net.microfalx.lang.StringUtils;
 import org.springframework.ai.openai.OpenAiChatModel;
 import org.springframework.ai.openai.OpenAiChatOptions;
-import org.springframework.ai.openai.api.OpenAiApi;
 
 public class LlamaChatFactory extends AbstractChatFactory {
 
@@ -20,19 +19,17 @@ public class LlamaChatFactory extends AbstractChatFactory {
         LlamaChat chat = new LlamaChat(prompt, model);
         LlamaServer server = LlamaServerFactory.getInstance().startAsync(chat);
         chat.setServer(server);
-        OpenAiApi api = OpenAiApi.builder()
-                .baseUrl(server.getUri(true).toASCIIString()).apiKey("dummy")
-                .build();
         OpenAiChatModel chatModel = OpenAiChatModel.builder()
-                .openAiApi(api)
-                .defaultOptions(createOptions(model))
+                .options(createOptions(model, server))
                 .build();
         chat.setChatModel(chatModel);
         return chat;
     }
 
-    private OpenAiChatOptions createOptions(Model model) {
+    private OpenAiChatOptions createOptions(Model model, LlamaServer server) {
         OpenAiChatOptions.Builder builder = OpenAiChatOptions.builder()
+                .baseUrl(server.getUri().toASCIIString())
+                .apiKey("dummy")
                 .model(model.getModelName())
                 .temperature(model.getTemperature())
                 .topP(model.getTopP());

@@ -8,7 +8,6 @@ import net.microfalx.bootstrap.ai.core.AbstractChatFactory;
 import net.microfalx.lang.StringUtils;
 import org.springframework.ai.openai.OpenAiChatModel;
 import org.springframework.ai.openai.OpenAiChatOptions;
-import org.springframework.ai.openai.api.OpenAiApi;
 
 public class OpenAiChatFactory extends AbstractChatFactory {
 
@@ -17,18 +16,16 @@ public class OpenAiChatFactory extends AbstractChatFactory {
         if (StringUtils.isEmpty(model.getModelName())) {
             throw new AiNotFoundException("The model name is required for OpenAI");
         }
-        OpenAiApi api = OpenAiApi.builder()
-                .baseUrl(getProperties().getOpenAiUri()).apiKey(getProperties().getOpenAiApiKey())
-                .build();
         OpenAiChatModel chatModel = OpenAiChatModel.builder()
-                .openAiApi(api)
-                .defaultOptions(createOptions(model))
+                .options(createOptions(model))
                 .build();
         return new OpenAiChat(prompt, model).setChatModel(chatModel);
     }
 
     private OpenAiChatOptions createOptions(Model model) {
         OpenAiChatOptions.Builder builder = OpenAiChatOptions.builder()
+                .baseUrl(getProperties().getOpenAiUri())
+                .apiKey(getProperties().getOpenAiApiKey())
                 .model(model.getModelName())
                 .temperature(model.getTemperature())
                 .topP(model.getTopP());

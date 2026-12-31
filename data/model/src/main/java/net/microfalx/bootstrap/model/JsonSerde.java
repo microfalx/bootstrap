@@ -1,45 +1,43 @@
 package net.microfalx.bootstrap.model;
 
-import com.fasterxml.jackson.core.JsonGenerator;
-import com.fasterxml.jackson.core.JsonParser;
-import com.fasterxml.jackson.databind.*;
 import net.microfalx.bootstrap.core.utils.Json;
-import net.microfalx.lang.StringUtils;
 import net.microfalx.resource.MemoryResource;
 import net.microfalx.resource.Resource;
+import tools.jackson.core.JsonGenerator;
+import tools.jackson.core.JsonParser;
+import tools.jackson.core.exc.JacksonIOException;
+import tools.jackson.databind.*;
 
 import java.io.IOException;
-import java.time.LocalDateTime;
-import java.time.OffsetDateTime;
-import java.time.ZoneId;
-import java.time.ZonedDateTime;
-import java.time.format.DateTimeFormatter;
 
 /**
  * Various serializers and deserializers for JSON content using the Jackson library.
  */
 public class JsonSerde {
 
-    private static class ResourceSerializer extends JsonSerializer<Resource> {
+    private static class ResourceSerializer extends ValueSerializer<Resource> {
 
         @Override
-        public void serialize(Resource resource, JsonGenerator gen, SerializerProvider serializers) throws IOException {
+        public void serialize(Resource resource, JsonGenerator gen, SerializationContext serializers) {
             gen.writeStartObject();
-            byte[] content = resource.loadAsBytes();
-            gen.writeBinaryField("content", content);
-            gen.writeStringField("fileName", resource.getFileName());
-            gen.writeNumberField("lastModified", resource.lastModified());
+            try {
+                gen.writeBinaryProperty("content", resource.loadAsBytes());
+                gen.writeStringProperty("fileName", resource.getFileName());
+                gen.writeNumberProperty("lastModified", resource.lastModified());
+            } catch (IOException e) {
+                throw JacksonIOException.construct(e, gen);
+            }
             gen.writeEndObject();
         }
     }
 
-    private static class ResourceDeserializer extends JsonDeserializer<Resource> {
+    private static class ResourceDeserializer extends ValueDeserializer<Resource> {
 
         @Override
-        public Resource deserialize(JsonParser p, DeserializationContext ctxt) throws IOException {
-            JsonNode node = p.getCodec().readTree(p);
+        public Resource deserialize(JsonParser p, DeserializationContext ctxt) {
+            JsonNode node = ctxt.readTree(p);
             byte[] content = node.get("content").binaryValue();
-            String fileName = node.get("fileName").asText();
+            String fileName = node.get("fileName").asString();
             long lastModified = node.get("lastModified").asLong();
             return MemoryResource.create(content, fileName, lastModified);
         }

@@ -1,5 +1,6 @@
 package net.microfalx.bootstrap.search;
 
+import net.microfalx.bootstrap.core.utils.RetryUtils;
 import net.microfalx.bootstrap.resource.ResourceService;
 import net.microfalx.lang.ExceptionUtils;
 import net.microfalx.lang.FileUtils;
@@ -13,10 +14,7 @@ import org.apache.lucene.store.AlreadyClosedException;
 import org.apache.lucene.util.BytesRef;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.retry.RetryCallback;
-import org.springframework.retry.RetryContext;
-import org.springframework.retry.RetryListener;
-import org.springframework.retry.support.RetryTemplate;
+import org.springframework.core.retry.RetryTemplate;
 
 import java.io.File;
 import java.io.IOException;
@@ -288,14 +286,12 @@ public class SearchUtils {
     }
 
     /**
-     * Creates the retry template to include a listener for Lucene exceptions.
+     * Creates a retry template which gives up if the index becomes unusable.
      *
-     * @return the updated retry template
+     * @return a non-null instance
      */
     static RetryTemplate createRetryTemplate() {
-        RetryTemplate template = new RetryTemplate();
-        template.registerListener(new LuceneRetryListener());
-        return template;
+        return RetryUtils.createTemplate(throwable -> !isIndexUnusable(throwable));
     }
 
     private final static String[] OPERATORS = new String[]{
@@ -350,14 +346,6 @@ public class SearchUtils {
 
         FIELD_NAMES.addAll(STANDARD_FIELD_NAMES);
 
-    }
-
-    private static class LuceneRetryListener implements RetryListener {
-
-        @Override
-        public <T, E extends Throwable> void onError(RetryContext context, RetryCallback<T, E> callback, Throwable throwable) {
-            if (isIndexUnusable(throwable)) context.setExhaustedOnly();
-        }
     }
 
     private static class LeafReaderFields extends Fields {

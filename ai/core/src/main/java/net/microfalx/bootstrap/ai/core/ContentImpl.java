@@ -1,14 +1,5 @@
 package net.microfalx.bootstrap.ai.core;
 
-import com.fasterxml.jackson.core.JacksonException;
-import com.fasterxml.jackson.core.JsonGenerator;
-import com.fasterxml.jackson.core.JsonParser;
-import com.fasterxml.jackson.core.ObjectCodec;
-import com.fasterxml.jackson.databind.DeserializationContext;
-import com.fasterxml.jackson.databind.SerializerProvider;
-import com.fasterxml.jackson.databind.deser.std.StdDeserializer;
-import com.fasterxml.jackson.databind.node.ObjectNode;
-import com.fasterxml.jackson.databind.ser.std.StdSerializer;
 import lombok.ToString;
 import net.microfalx.bootstrap.ai.api.Content;
 import net.microfalx.bootstrap.core.utils.Json;
@@ -16,6 +7,13 @@ import net.microfalx.lang.EnumUtils;
 import net.microfalx.resource.MimeType;
 import net.microfalx.resource.Resource;
 import org.springframework.ai.content.Media;
+import tools.jackson.core.JsonGenerator;
+import tools.jackson.core.JsonParser;
+import tools.jackson.databind.DeserializationContext;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.SerializationContext;
+import tools.jackson.databind.deser.std.StdDeserializer;
+import tools.jackson.databind.ser.std.StdSerializer;
 
 import java.io.IOException;
 import java.net.URL;
@@ -121,11 +119,11 @@ public class ContentImpl implements Content {
         }
 
         @Override
-        public void serialize(Content value, JsonGenerator gen, SerializerProvider provider) throws IOException {
+        public void serialize(Content value, JsonGenerator gen, SerializationContext provider) {
             gen.writeStartObject();
-            gen.writeStringField("type", value.getType().name());
-            gen.writeFieldName("resource");
-            provider.defaultSerializeValue(value.getResource(), gen);
+            gen.writeStringProperty("type", value.getType().name());
+            gen.writeName("resource");
+            provider.writeValue(gen, value.getResource());
             gen.writeEndObject();
         }
     }
@@ -137,11 +135,10 @@ public class ContentImpl implements Content {
         }
 
         @Override
-        public Content deserialize(JsonParser p, DeserializationContext ctxt) throws IOException, JacksonException {
-            ObjectCodec codec = p.getCodec();
-            ObjectNode node = codec.readTree(p);
-            Content.Type type = EnumUtils.fromName(Content.Type.class, node.get("type").asText(), Type.DOCUMENT);
-            Resource resource = codec.treeToValue(node.get("resource"), Resource.class);
+        public Content deserialize(JsonParser p, DeserializationContext ctxt) {
+            JsonNode node = ctxt.readTree(p);
+            Content.Type type = EnumUtils.fromName(Content.Type.class, node.get("type").asString(), Type.DOCUMENT);
+            Resource resource = ctxt.readTreeAsValue(node.get("resource"), Resource.class);
             return ContentImpl.from(type, resource);
         }
     }

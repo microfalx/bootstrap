@@ -90,7 +90,7 @@ public class RestApiConfiguration {
 
     private String addMatchAll(String path, boolean matchSubPaths) {
         String result = addStartSlash(path);
-        if (matchSubPaths) result = addEndSlash(path);
+        if (matchSubPaths) result = addEndSlash(result);
         return result + "**";
     }
 

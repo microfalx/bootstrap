@@ -1,6 +1,8 @@
 package net.microfalx.bootstrap.jdbc.jpa;
 
-import jakarta.persistence.*;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.Table;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.ToString;
@@ -15,11 +17,6 @@ import static net.microfalx.lang.ExceptionUtils.rethrowExceptionAndReturn;
 @Setter
 @ToString
 public class TestEntity extends NamedAndTimestampedIdentityAware<Integer> implements Cloneable {
-
-    @Id
-    @Column(name = "id", nullable = false)
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Integer id;
 
     @NaturalId
     @Column(name = "naturalId", nullable = false)

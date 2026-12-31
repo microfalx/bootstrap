@@ -1,6 +1,5 @@
 package net.microfalx.bootstrap.ai.web.chat;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.ToString;
@@ -27,6 +26,8 @@ import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
 
 import java.io.IOException;
 import java.io.StringWriter;
@@ -241,7 +242,7 @@ public class ChatController extends PageController {
             this.emitter.onError(this::onError);
             this.chat = chat;
             this.stream = stream;
-            this.objectMapper = new ObjectMapper();
+            this.objectMapper = JsonMapper.builderWithJackson2Defaults().build();
         }
 
         private void sendToken(String token, boolean asText) {

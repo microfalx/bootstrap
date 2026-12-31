@@ -1,14 +1,14 @@
 package net.microfalx.bootstrap.web.template.tools;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import net.microfalx.lang.ClassUtils;
 import org.springframework.context.ApplicationContext;
 import org.springframework.context.ApplicationContextAware;
-import org.springframework.http.converter.json.Jackson2ObjectMapperBuilder;
 import org.thymeleaf.context.IContext;
 import org.thymeleaf.context.ITemplateContext;
 import org.thymeleaf.context.IWebContext;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
 
 import static net.microfalx.lang.ArgumentUtils.requireNonNull;
 import static net.microfalx.lang.ExceptionUtils.rethrowExceptionAndReturn;
@@ -83,7 +83,7 @@ public abstract class AbstractTool {
     public final String toJson(Object value) {
         try {
             return getObjectMapper().writeValueAsString(value);
-        } catch (JsonProcessingException e) {
+        } catch (JacksonException e) {
             return rethrowExceptionAndReturn(e);
         }
     }
@@ -103,8 +103,7 @@ public abstract class AbstractTool {
 
     private ObjectMapper getObjectMapper() {
         if (objectMapper == null) {
-            Jackson2ObjectMapperBuilder builder = new Jackson2ObjectMapperBuilder();
-            objectMapper = builder.build();
+            objectMapper = JsonMapper.builderWithJackson2Defaults().build();
         }
         return objectMapper;
     }

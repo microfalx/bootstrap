@@ -1,9 +1,10 @@
 package net.microfalx.bootstrap.web.util;
 
 import net.microfalx.bootstrap.core.utils.JsonSerde;
-import org.springframework.boot.autoconfigure.jackson.Jackson2ObjectMapperBuilderCustomizer;
+import org.springframework.boot.jackson.autoconfigure.JsonMapperBuilderCustomizer;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import tools.jackson.databind.module.SimpleModule;
 
 import java.time.LocalDateTime;
 
@@ -11,10 +12,12 @@ import java.time.LocalDateTime;
 public class JsonConfiguration {
 
     @Bean
-    public Jackson2ObjectMapperBuilderCustomizer jsonCustomizer() {
+    public JsonMapperBuilderCustomizer jsonCustomizer() {
         return builder -> {
-            builder.serializerByType(LocalDateTime.class, new JsonSerde.SystemZoneLocalDateTimeSerializer());
-            builder.deserializerByType(LocalDateTime.class, new JsonSerde.SystemZoneLocalDateTimeDeserializer());
+            SimpleModule module = new SimpleModule();
+            module.addSerializer(LocalDateTime.class, new JsonSerde.SystemZoneLocalDateTimeSerializer());
+            module.addDeserializer(LocalDateTime.class, new JsonSerde.SystemZoneLocalDateTimeDeserializer());
+            builder.addModule(module);
         };
     }
 }

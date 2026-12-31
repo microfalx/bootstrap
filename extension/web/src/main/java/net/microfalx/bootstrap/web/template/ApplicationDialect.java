@@ -1,7 +1,5 @@
 package net.microfalx.bootstrap.web.template;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.Getter;
 import lombok.ToString;
 import net.microfalx.bootstrap.dataset.DataSetService;
@@ -35,6 +33,9 @@ import org.thymeleaf.processor.element.AbstractAttributeTagProcessor;
 import org.thymeleaf.processor.element.AbstractElementTagProcessor;
 import org.thymeleaf.processor.element.IElementTagStructureHandler;
 import org.thymeleaf.templatemode.TemplateMode;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
 
 import java.util.HashSet;
 import java.util.Set;
@@ -111,10 +112,10 @@ public class ApplicationDialect extends AbstractProcessorDialect {
     }
 
     private static String getCurrentUserAsJson() {
-        ObjectMapper mapper = new ObjectMapper();
+        ObjectMapper mapper = JsonMapper.builderWithJackson2Defaults().build();
         try {
             return mapper.writeValueAsString(getCurrentUser());
-        } catch (JsonProcessingException e) {
+        } catch (JacksonException e) {
             return rethrowExceptionAndReturn(e);
         }
     }

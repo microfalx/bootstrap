@@ -14,7 +14,7 @@ When guidance conflicts, use this order:
 
 ## Project overview
 
-Bootstrap provides opinionated services and components for Spring Boot projects. It uses Java 17, Spring Boot 3.5.x,
+Bootstrap provides opinionated services and components for Spring Boot projects. It uses Java 25, Spring Boot 4.2.x,
 and Apache Maven. The root `pom.xml` is a multi-module reactor with `packaging=pom`. There is no CI pipeline; verify
 builds and tests manually.
 

@@ -7,7 +7,7 @@ import net.microfalx.bootstrap.restapi.client.RestClientService;
 import net.microfalx.bootstrap.restapi.client.exception.ApiException;
 import net.microfalx.threadpool.ThreadPool;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.web.context.WebServerInitializedEvent;
+import org.springframework.boot.web.server.context.WebServerInitializedEvent;
 import org.springframework.context.ApplicationListener;
 import org.springframework.stereotype.Service;
 

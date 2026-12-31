@@ -1,18 +1,19 @@
 package net.microfalx.bootstrap.content.impl;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import net.microfalx.bootstrap.content.ContentUtils;
 import org.apache.tika.exception.TikaException;
+import org.apache.tika.io.TikaInputStream;
 import org.apache.tika.metadata.Metadata;
 import org.apache.tika.mime.MediaType;
-import org.apache.tika.parser.AbstractParser;
 import org.apache.tika.parser.ParseContext;
+import org.apache.tika.parser.Parser;
 import org.xml.sax.ContentHandler;
 import org.xml.sax.SAXException;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 
 import java.io.IOException;
-import java.io.InputStream;
 import java.util.HashSet;
 import java.util.Iterator;
 import java.util.Map;
@@ -20,7 +21,7 @@ import java.util.Set;
 
 import static java.util.Collections.unmodifiableSet;
 
-public class JsonParser extends AbstractParser {
+public class JsonParser implements Parser {
 
     private static final char[] NEW_LINE_CHAR_ARRAY = "\n".toCharArray();
     private static final Set<MediaType> MEDIA_TYPES = new HashSet<>();
@@ -31,16 +32,21 @@ public class JsonParser extends AbstractParser {
     }
 
     @Override
-    public void parse(InputStream stream, ContentHandler handler, Metadata metadata, ParseContext context) throws IOException, SAXException, TikaException {
+    public void parse(TikaInputStream stream, ContentHandler handler, Metadata metadata, ParseContext context) throws IOException, SAXException, TikaException {
         ObjectMapper objectMapper = ContentUtils.createObjectMapper();
-        JsonNode jsonNode = objectMapper.readTree(stream);
+        JsonNode jsonNode;
+        try {
+            jsonNode = objectMapper.readTree(stream);
+        } catch (JacksonException e) {
+            throw new TikaException("Failed to parse JSON content", e);
+        }
         walkTree(null, jsonNode, handler);
     }
 
     private void walkTree(String name, JsonNode node, ContentHandler handler) throws IOException, SAXException {
         String nameToPrint = name != null ? name : "must_be_root";
         if (node.isObject()) {
-            Iterator<Map.Entry<String, JsonNode>> fields = node.fields();
+            Iterator<Map.Entry<String, JsonNode>> fields = node.properties().iterator();
             while (fields.hasNext()) {
                 Map.Entry<String, JsonNode> entry = fields.next();
                 handler.startElement(null, entry.getKey(), entry.getKey(), ContentUtils.EMPTY_ATTRIBUTES);
@@ -49,7 +55,7 @@ public class JsonParser extends AbstractParser {
                 writeNewLine(handler);
             }
         } else if (node.isArray()) {
-            Iterator<JsonNode> elements = node.elements();
+            Iterator<JsonNode> elements = node.values().iterator();
             while (elements.hasNext()) {
                 JsonNode childNode = elements.next();
                 walkTree(nameToPrint, childNode, handler);
@@ -57,7 +63,7 @@ public class JsonParser extends AbstractParser {
             }
         } else {
             if (node.isValueNode()) {
-                char[] chars = node.asText().toCharArray();
+                char[] chars = (node.isNull() ? "null" : node.asString()).toCharArray();
                 handler.characters(chars, 0, chars.length);
             } else {
                 throw new IllegalStateException("Node must be one of value, array or object.");

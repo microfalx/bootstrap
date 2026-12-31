@@ -28,7 +28,7 @@ public class OllamaChatFactory extends AbstractChatFactory {
                 .maxRetries(getProperties().getModelPullRetryCount())
                 .build();
         OllamaChatModel chatModel = OllamaChatModel.builder().ollamaApi(api)
-                .defaultOptions(createOptions(model))
+                .options(createOptions(model))
                 .modelManagementOptions(modelManagementOptions)
                 .build();
         return new OllamaChat(prompt, model).setChatModel(chatModel);

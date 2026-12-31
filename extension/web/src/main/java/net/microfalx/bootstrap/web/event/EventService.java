@@ -1,6 +1,5 @@
 package net.microfalx.bootstrap.web.event;
 
-import com.fasterxml.jackson.databind.JsonNode;
 import lombok.extern.slf4j.Slf4j;
 import net.microfalx.bootstrap.web.application.ApplicationUtils;
 import net.microfalx.lang.ClassUtils;
@@ -13,6 +12,7 @@ import org.springframework.beans.factory.InitializingBean;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 import org.springframework.stereotype.Service;
+import tools.jackson.databind.JsonNode;
 
 import java.util.Collection;
 import java.util.Map;

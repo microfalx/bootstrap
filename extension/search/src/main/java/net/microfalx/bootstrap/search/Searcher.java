@@ -1,5 +1,6 @@
 package net.microfalx.bootstrap.search;
 
+import net.microfalx.bootstrap.core.utils.RetryUtils;
 import net.microfalx.lang.Identifiable;
 import net.microfalx.lang.Nameable;
 import net.microfalx.metrics.Metrics;
@@ -13,7 +14,7 @@ import org.apache.lucene.store.NIOFSDirectory;
 import org.apache.lucene.store.NativeFSLockFactory;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.retry.support.RetryTemplate;
+import org.springframework.core.retry.RetryTemplate;
 
 import java.io.File;
 import java.io.IOException;
@@ -170,7 +171,7 @@ public class Searcher implements Identifiable<String>, Nameable {
         try {
             if (isOpen()) {
                 RetryTemplate template = createRetryTemplate();
-                return template.execute(context -> INDEX_METRICS.getTimer(name).recordCallable(() -> callback.doWithSearcher(indexSearcher)));
+                return RetryUtils.execute(template, () -> INDEX_METRICS.getTimer(name).recordCallable(() -> callback.doWithSearcher(indexSearcher)));
             } else {
                 throw new SearchException("Searcher is not open");
             }

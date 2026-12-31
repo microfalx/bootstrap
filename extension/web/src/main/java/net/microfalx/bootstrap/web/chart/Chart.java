@@ -3,10 +3,6 @@ package net.microfalx.bootstrap.web.chart;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.SerializationFeature;
-import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
 import com.google.common.collect.Iterables;
 import lombok.Data;
 import lombok.ToString;
@@ -31,6 +27,10 @@ import net.microfalx.bootstrap.web.chart.xaxis.XAxis;
 import net.microfalx.bootstrap.web.chart.yaxis.YAxis;
 import net.microfalx.lang.*;
 import org.apache.commons.lang3.ArrayUtils;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.SerializationFeature;
+import tools.jackson.databind.json.JsonMapper;
 
 import java.time.Instant;
 import java.util.*;
@@ -209,14 +209,13 @@ public class Chart implements Identifiable<String>, Nameable, Descriptable {
      */
     public String toJson() {
         update();
-        ObjectMapper mapper = new ObjectMapper();
-        mapper.registerModule(new JavaTimeModule());
-        mapper.enable(SerializationFeature.INDENT_OUTPUT);
+        ObjectMapper mapper = JsonMapper.builderWithJackson2Defaults()
+                .enable(SerializationFeature.INDENT_OUTPUT).build();
         Map<String, ?> state = saveState();
         try {
             updateProperties();
             return mapper.writeValueAsString(this);
-        } catch (JsonProcessingException e) {
+        } catch (JacksonException e) {
             throw new ChartException("Failed to create the JSON for chart " + this, e);
         } finally {
             restoreState(state);

@@ -1,6 +1,5 @@
 package net.microfalx.bootstrap.ai.core;
 
-import com.fasterxml.jackson.databind.node.ObjectNode;
 import com.github.victools.jsonschema.generator.*;
 import com.github.victools.jsonschema.generator.Module;
 import com.github.victools.jsonschema.module.jackson.JacksonModule;
@@ -9,6 +8,7 @@ import net.microfalx.bootstrap.ai.api.Tool;
 import org.springframework.ai.tool.ToolCallback;
 import org.springframework.ai.tool.definition.ToolDefinition;
 import org.springframework.ai.util.json.JsonParser;
+import tools.jackson.databind.node.ObjectNode;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -60,7 +60,7 @@ class AiTools {
      * @return a non-null string
      */
     static String generateSchema(Tool tool) {
-        ObjectNode schema = JsonParser.getObjectMapper().createObjectNode();
+        ObjectNode schema = JsonParser.getJsonMapper().createObjectNode();
         schema.put("$schema", SchemaVersion.DRAFT_2020_12.getIdentifier());
         schema.put("type", "object");
 

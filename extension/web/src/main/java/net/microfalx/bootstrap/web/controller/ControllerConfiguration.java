@@ -1,8 +1,8 @@
 package net.microfalx.bootstrap.web.controller;
 
 import org.springframework.boot.autoconfigure.web.ErrorProperties;
-import org.springframework.boot.autoconfigure.web.ServerProperties;
-import org.springframework.boot.web.servlet.error.DefaultErrorAttributes;
+import org.springframework.boot.autoconfigure.web.WebProperties;
+import org.springframework.boot.webmvc.error.DefaultErrorAttributes;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.core.Ordered;
@@ -12,10 +12,10 @@ import org.springframework.core.annotation.Order;
 @Order(Ordered.HIGHEST_PRECEDENCE)
 public class ControllerConfiguration {
 
-    private final ServerProperties serverProperties;
+    private final WebProperties webProperties;
 
-    public ControllerConfiguration(ServerProperties serverProperties) {
-        this.serverProperties = serverProperties;
+    public ControllerConfiguration(WebProperties webProperties) {
+        this.webProperties = webProperties;
     }
 
     @Bean
@@ -25,7 +25,7 @@ public class ControllerConfiguration {
 
     @Bean
     public ErrorProperties errorProperties() {
-        ErrorProperties errorProperties = serverProperties.getError();
+        ErrorProperties errorProperties = webProperties.getError();
         errorProperties.getWhitelabel().setEnabled(false);
         return errorProperties;
     }

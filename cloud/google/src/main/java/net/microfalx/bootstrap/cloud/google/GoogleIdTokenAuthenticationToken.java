@@ -2,6 +2,7 @@ package net.microfalx.bootstrap.cloud.google;
 
 import org.springframework.security.authentication.AbstractAuthenticationToken;
 import org.springframework.security.core.GrantedAuthority;
+import org.springframework.security.core.authority.AuthorityUtils;
 import org.springframework.security.oauth2.core.oidc.user.OidcUser;
 
 import java.util.Collection;
@@ -12,7 +13,7 @@ public class GoogleIdTokenAuthenticationToken extends AbstractAuthenticationToke
     private OidcUser principal;
 
     public GoogleIdTokenAuthenticationToken(String idToken) {
-        super(null);
+        super(AuthorityUtils.NO_AUTHORITIES);
         this.idToken = idToken;
         setAuthenticated(false);
     }

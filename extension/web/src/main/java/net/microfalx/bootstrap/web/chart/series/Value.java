@@ -1,12 +1,11 @@
 package net.microfalx.bootstrap.web.chart.series;
 
-import com.fasterxml.jackson.core.JsonGenerator;
-import com.fasterxml.jackson.databind.JsonSerializer;
-import com.fasterxml.jackson.databind.SerializerProvider;
-import com.fasterxml.jackson.databind.annotation.JsonSerialize;
 import lombok.ToString;
+import tools.jackson.core.JsonGenerator;
+import tools.jackson.databind.SerializationContext;
+import tools.jackson.databind.ValueSerializer;
+import tools.jackson.databind.annotation.JsonSerialize;
 
-import java.io.IOException;
 import java.time.Instant;
 
 import static net.microfalx.lang.ArgumentUtils.requireNonNull;
@@ -50,18 +49,18 @@ public class Value<X, Y extends Number> {
         return y;
     }
 
-    public static class XSerializer extends JsonSerializer<Value<?, ?>> {
+    public static class XSerializer extends ValueSerializer<Value<?, ?>> {
 
         @Override
-        public void serialize(Value<?, ?> value, JsonGenerator gen, SerializerProvider serializers) throws IOException {
+        public void serialize(Value<?, ?> value, JsonGenerator gen, SerializationContext serializers) {
             gen.writeStartObject();
             Object x = value.x;
             if (x instanceof Instant) {
-                gen.writePOJOField("x", ((Instant) x).toEpochMilli());
+                gen.writePOJOProperty("x", ((Instant) x).toEpochMilli());
             } else {
-                gen.writePOJOField("x", value.x);
+                gen.writePOJOProperty("x", value.x);
             }
-            gen.writePOJOField("y", value.y);
+            gen.writePOJOProperty("y", value.y);
             gen.writeEndObject();
         }
     }

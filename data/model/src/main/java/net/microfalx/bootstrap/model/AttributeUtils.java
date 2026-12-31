@@ -1,12 +1,14 @@
 package net.microfalx.bootstrap.model;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import net.microfalx.lang.ObjectUtils;
 import net.microfalx.lang.StringUtils;
 import net.microfalx.resource.MemoryResource;
 import net.microfalx.resource.MimeType;
 import net.microfalx.resource.Resource;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
 
 import java.io.IOException;
 import java.io.StringWriter;
@@ -110,11 +112,11 @@ public class AttributeUtils {
      */
     public static <A extends Attribute> Resource encodeJson(Attributes<A> attributes) {
         requireNonNull(attributes);
-        ObjectMapper objectMapper = new ObjectMapper();
+        ObjectMapper objectMapper = JsonMapper.builderWithJackson2Defaults().build();
         StringWriter writer = new StringWriter();
         try {
             objectMapper.writeValue(writer, attributes.toMap().values());
-        } catch (IOException e) {
+        } catch (JacksonException e) {
             // it will never happen since it is in memory
         }
         return MemoryResource.create(writer.toString()).withMimeType(MimeType.APPLICATION_JSON);
@@ -141,11 +143,11 @@ public class AttributeUtils {
         requireNonNull(resource);
         requireNonNull(attributes);
         if (!resource.exists()) return attributes;
-        ObjectMapper objectMapper = new ObjectMapper();
-        Iterator<JsonNode> nodes = objectMapper.readTree(resource.getReader()).elements();
+        ObjectMapper objectMapper = JsonMapper.builderWithJackson2Defaults().build();
+        Iterator<JsonNode> nodes = objectMapper.readTree(resource.getReader()).values().iterator();
         while (nodes.hasNext()) {
             JsonNode attributeNode = nodes.next();
-            String name = attributeNode.get("name").textValue();
+            String name = attributeNode.get("name").stringValue(null);
             JsonNode valueNode = attributeNode.get("value");
             Object value;
             if (valueNode.isFloat()) {
@@ -155,7 +157,7 @@ public class AttributeUtils {
             } else if (valueNode.isNumber()) {
                 value = valueNode.longValue();
             } else {
-                value = valueNode.textValue();
+                value = valueNode.stringValue(null);
             }
             attributes.add(name, value);
         }

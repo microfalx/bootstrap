@@ -7,7 +7,7 @@ import net.microfalx.lang.AnnotationUtils;
 import net.microfalx.lang.ClassUtils;
 import org.hibernate.annotations.NaturalId;
 import org.springframework.beans.factory.NoSuchBeanDefinitionException;
-import org.springframework.retry.support.RetryTemplate;
+import org.springframework.core.retry.RetryTemplate;
 
 import java.time.LocalDateTime;
 import java.util.HashMap;
@@ -103,7 +103,7 @@ public final class NaturalIdEntityUpdater<M, ID> extends ApplicationContextSuppo
      */
     public M findByNaturalIdOrCreate(M entity) {
         requireNonNull(entity);
-        return getRetryTemplate().execute(context -> {
+        return getRetryTemplate().invoke(() -> {
             M persistedEntity = find(entity);
             if (persistedEntity == null) {
                 updateCreated(entity);
@@ -141,7 +141,7 @@ public final class NaturalIdEntityUpdater<M, ID> extends ApplicationContextSuppo
         M persistedEntity = findByNaturalIdOrCreate(entity);
         ModelComparator<M, Field<M>, ID> comparator = new ModelComparator<>(metadataService);
         if (comparator.setTrackChanges(false).compare(entity, persistedEntity) != 0) {
-            return getRetryTemplate().execute(context -> {
+            return getRetryTemplate().invoke(() -> {
                 updateModified(entity);
                 copyFields(persistedEntity, entity);
                 return repository.saveAndFlush(entity);
