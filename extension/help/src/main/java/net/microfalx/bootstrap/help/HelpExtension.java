@@ -7,7 +7,6 @@ import com.vladsch.flexmark.util.data.MutableDataHolder;
 import com.vladsch.flexmark.util.html.MutableAttributes;
 import net.microfalx.lang.FileUtils;
 import net.microfalx.lang.StringUtils;
-import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import java.net.URI;
@@ -32,12 +31,12 @@ public class HelpExtension implements HtmlRenderer.HtmlRendererExtension {
     }
 
     @Override
-    public void rendererOptions(@NotNull MutableDataHolder options) {
+    public void rendererOptions(MutableDataHolder options) {
         // empty by design
     }
 
     @Override
-    public void extend(HtmlRenderer.@NotNull Builder htmlRendererBuilder, @NotNull String rendererType) {
+    public void extend(HtmlRenderer.Builder htmlRendererBuilder, String rendererType) {
         if (htmlRendererBuilder.isRendererType("HTML")) {
             htmlRendererBuilder.linkResolverFactory(new LinkResolverImplFactory());
             htmlRendererBuilder.attributeProviderFactory(new AttributeProviderFactoryImpl());
@@ -90,7 +89,7 @@ public class HelpExtension implements HtmlRenderer.HtmlRendererExtension {
     class AttributeProviderImpl implements AttributeProvider {
 
         @Override
-        public void setAttributes(@NotNull Node node, @NotNull AttributablePart part, @NotNull MutableAttributes attributes) {
+        public void setAttributes(Node node, AttributablePart part, MutableAttributes attributes) {
            // empty
         }
     }
@@ -113,7 +112,7 @@ public class HelpExtension implements HtmlRenderer.HtmlRendererExtension {
         }
 
         @Override
-        public @NotNull AttributeProvider apply(@NotNull LinkResolverContext context) {
+        public AttributeProvider apply(LinkResolverContext context) {
             return new AttributeProviderImpl();
         }
     }
@@ -125,7 +124,7 @@ public class HelpExtension implements HtmlRenderer.HtmlRendererExtension {
         }
 
         @Override
-        public @NotNull ResolvedLink resolveLink(@NotNull Node node, @NotNull LinkResolverBasicContext context, @NotNull ResolvedLink link) {
+        public ResolvedLink resolveLink(Node node, LinkResolverBasicContext context, ResolvedLink link) {
             if (link.getLinkType() == LinkType.IMAGE) {
                 return resolveImage(link);
             } else if (link.getLinkType() == LinkType.LINK) {
@@ -155,9 +154,8 @@ public class HelpExtension implements HtmlRenderer.HtmlRendererExtension {
             return false;
         }
 
-        @NotNull
         @Override
-        public LinkResolver apply(@NotNull LinkResolverBasicContext context) {
+        public LinkResolver apply(LinkResolverBasicContext context) {
             return new LinkResolverImpl(context);
         }
     }

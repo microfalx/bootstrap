@@ -16,7 +16,6 @@ import net.microfalx.metrics.Metrics;
 import net.microfalx.metrics.Timer;
 import net.microfalx.resource.Resource;
 import net.microfalx.threadpool.ThreadPool;
-import org.jetbrains.annotations.NotNull;
 import org.springframework.beans.factory.InitializingBean;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.io.UrlResource;
@@ -329,12 +328,12 @@ public class MailService implements InitializingBean {
         }
 
         @Override
-        public long getDelay(@NotNull TimeUnit unit) {
+        public long getDelay(TimeUnit unit) {
             return TimeUnit.MILLISECONDS.convert(delay, unit);
         }
 
         @Override
-        public int compareTo(@NotNull Delayed o) {
+        public int compareTo(Delayed o) {
             if (!(o instanceof FailedMessage)) return -1;
             return this.mail.getCreatedAt().compareTo(((FailedMessage) o).mail.getCreatedAt());
         }
