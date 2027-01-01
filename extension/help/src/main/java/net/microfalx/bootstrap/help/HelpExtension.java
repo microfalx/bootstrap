@@ -7,7 +7,6 @@ import com.vladsch.flexmark.util.data.MutableDataHolder;
 import com.vladsch.flexmark.util.html.MutableAttributes;
 import net.microfalx.lang.FileUtils;
 import net.microfalx.lang.StringUtils;
-import org.jetbrains.annotations.Nullable;
 
 import java.net.URI;
 import java.util.Set;
@@ -90,19 +89,19 @@ public class HelpExtension implements HtmlRenderer.HtmlRendererExtension {
 
         @Override
         public void setAttributes(Node node, AttributablePart part, MutableAttributes attributes) {
-           // empty
+            // empty
         }
     }
 
     class AttributeProviderFactoryImpl implements AttributeProviderFactory {
 
         @Override
-        public @Nullable Set<Class<?>> getAfterDependents() {
+        public Set<Class<?>> getAfterDependents() {
             return null;
         }
 
         @Override
-        public @Nullable Set<Class<?>> getBeforeDependents() {
+        public Set<Class<?>> getBeforeDependents() {
             return null;
         }
 
@@ -137,13 +136,11 @@ public class HelpExtension implements HtmlRenderer.HtmlRendererExtension {
 
     class LinkResolverImplFactory implements LinkResolverFactory {
 
-        @Nullable
         @Override
         public Set<Class<?>> getAfterDependents() {
             return null;
         }
 
-        @Nullable
         @Override
         public Set<Class<?>> getBeforeDependents() {
             return null;
